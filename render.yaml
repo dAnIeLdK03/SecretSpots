@@ -1,0 +1,70 @@
+# The API on Render (Blueprint). Values marked `sync: false` are asked for once, when the
+# Blueprint is created in the Render dashboard; `generateValue` ones Render makes up itself.
+# The database lives in Neon and the frontend on Vercel, so neither is declared here.
+services:
+  - type: web
+    name: secretspots-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    # Liveness only: unlike /health/ready it never touches the database, so a ping doesn't wake Neon.
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: PORT
+        value: "8080"
+      # Npgsql format with SSL, e.g. Host=...neon.tech;Database=...;Username=...;Password=...;SSL Mode=Require
+      - key: ConnectionStrings__secretspots
+        sync: false
+      - key: Jwt__Secret
+        generateValue: true
+      # The same value goes into API_PROXY_SECRET on Vercel.
+      - key: ReverseProxy__SharedSecret
+        generateValue: true
+      # The frontend's address, e.g. https://secretspots.vercel.app
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: R2__AccountId
+        sync: false
+      - key: R2__BucketName
+        sync: false
+      - key: R2__PublicBaseUrl
+        sync: false
+      - key: R2__AccessKeyId
+        sync: false
+      - key: R2__SecretAccessKey
+        sync: false
+      - key: Resend__ApiKey
+        sync: false
+      - key: GoogleAuth__ClientId
+        sync: false
+      - key: GoogleAuth__ClientSecret
+        sync: false
+      - key: FacebookAuth__AppId
+        sync: false
+      - key: FacebookAuth__AppSecret
+        sync: false
+      # Through the frontend's proxy, e.g. https://secretspots.vercel.app/api
+      - key: ExternalAuth__ApiBaseUrl
+        sync: false
+      # e.g. https://secretspots.vercel.app/auth/callback
+      - key: ExternalAuth__FrontendCallbackUrl
+        sync: false
+      # e.g. https://secretspots.vercel.app/reset-password
+      - key: PasswordReset__FrontendResetUrl
+        sync: false
+      # e.g. https://secretspots.vercel.app/verify-email
+      - key: EmailVerification__FrontendVerifyUrl
+        sync: false
+      - key: AdminSecurity__SecurityContactEmail
+        sync: false
+      - key: AdminBootstrap__Emails__0
+        sync: false
+      - key: Sentry__Dsn
+        sync: false
