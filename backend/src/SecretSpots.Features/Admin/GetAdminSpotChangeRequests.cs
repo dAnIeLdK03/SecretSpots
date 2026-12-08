@@ -56,7 +56,8 @@ public static class GetAdminSpotChangeRequests
                     x.request.ProposedName,
                     x.request.ProposedDescription,
                     x.request.ProposedCategory,
-                    x.request.ProposedPhotoUrls))
+                    x.request.ProposedPhotoUrls,
+                    x.request.RequestReason))
                 .ToPagedResponseAsync(query.Page, query.PageSize, cancellationToken);
         }
     }

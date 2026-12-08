@@ -143,8 +143,8 @@ export function updateSpot(id: string, command: UpdateSpotCommand): Promise<Spot
 }
 
 // Doesn't delete the spot — submits a deletion request an admin has to approve.
-export function deleteSpot(id: string): Promise<SpotChangeRequest> {
-  return apiFetch<SpotChangeRequest>(`/spots/${id}`, { method: "DELETE" });
+export function deleteSpot(id: string, reason: string): Promise<SpotChangeRequest> {
+  return apiFetch<SpotChangeRequest>(`/spots/${id}`, { method: "DELETE", body: JSON.stringify({ reason }) });
 }
 
 // The creator's latest change request for the spot; 404 when there has never been one.

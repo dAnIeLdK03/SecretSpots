@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
 using SecretSpots.Domain;
@@ -96,13 +97,15 @@ public static class SpotsEndpoints
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .Accepts<SubmitSpotEdit.RequestBody>("application/json");
 
-        group.MapDelete("/{id:guid}", async (Guid id, ISender sender, CancellationToken cancellationToken) =>
+        group.MapDelete("/{id:guid}", async (
+                Guid id, [FromBody] SubmitSpotDeletion.RequestBody body, ISender sender, CancellationToken cancellationToken) =>
             {
-                var result = await sender.Send(new SubmitSpotDeletion.Command(id), cancellationToken);
+                var result = await sender.Send(new SubmitSpotDeletion.Command(id, body.Reason), cancellationToken);
                 return result.ToOkOrProblem();
             })
             .RequireAuthorization()
             .Produces<SpotChangeRequestResponse>(StatusCodes.Status200OK)
+            .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
