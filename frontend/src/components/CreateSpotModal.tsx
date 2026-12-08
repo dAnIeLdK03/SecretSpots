@@ -104,7 +104,7 @@ export function CreateSpotModal({ latitude, longitude, onClose, onCreated }: Cre
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full px-4 py-2 text-sm text-zinc-300 hover:text-white"
+              className="rounded-full bg-white/10 px-4 py-2 text-sm text-zinc-300 hover:bg-white/20 hover:text-white"
             >
               {t("cancelButton")}
             </button>

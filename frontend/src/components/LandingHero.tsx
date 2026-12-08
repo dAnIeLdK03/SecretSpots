@@ -73,7 +73,7 @@ export function LandingHero({ onSearch }: LandingHeroProps) {
               </Link>
               <Link
                 href="/register"
-                className="rounded-full border border-ink px-3 py-2 text-sm whitespace-nowrap hover:bg-black/5 sm:px-4 dark:hover:bg-white/5"
+                className="btn-secondary rounded-full border border-ink px-3 py-2 text-sm whitespace-nowrap sm:px-4"
               >
                 {tAuth("registerTitle")}
               </Link>
@@ -111,7 +111,7 @@ export function LandingHero({ onSearch }: LandingHeroProps) {
               <button
                 type="submit"
                 aria-label={t("searchButtonLabel")}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-trail text-on-trail"
+                className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
               >
                 →
               </button>

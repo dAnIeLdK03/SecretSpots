@@ -212,7 +212,7 @@ function SpotDetailContent({ id }: { id: string }) {
               <button
                 onClick={handleCancelChangeRequest}
                 disabled={cancellingRequest}
-                className="text-sm underline disabled:opacity-50"
+                className="btn-quiet rounded px-3 py-1 text-sm disabled:opacity-50"
               >
                 {t("cancelChangeRequestButton")}
               </button>
@@ -288,7 +288,7 @@ function SpotDetailContent({ id }: { id: string }) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {!isOwner && (
-                <button onClick={handleCheckInClick} className="rounded bg-trail px-4 py-2 text-sm text-on-trail">
+                <button onClick={handleCheckInClick} className="btn-primary rounded px-4 py-2 text-sm">
                   {tCheckIns("checkInButton")}
                 </button>
               )}
@@ -296,7 +296,7 @@ function SpotDetailContent({ id }: { id: string }) {
               {!isOwner && (
                 <button
                   onClick={handleReportClick}
-                  className="rounded border border-contour px-4 py-2 text-sm text-dim"
+                  className="btn-secondary rounded border border-contour px-4 py-2 text-sm text-dim"
                 >
                   {t("reportButton")}
                 </button>
@@ -306,14 +306,14 @@ function SpotDetailContent({ id }: { id: string }) {
                 <div className="ml-auto flex items-center gap-2">
                   <button
                     onClick={() => setShowEditModal(true)}
-                    className="rounded border border-contour px-4 py-2 text-sm"
+                    className="btn-secondary rounded border border-contour px-4 py-2 text-sm"
                   >
                     {t("editButton")}
                   </button>
                   <button
                     onClick={() => setConfirmingDelete(true)}
                     disabled={deleting || pendingRequest?.type === "Deletion"}
-                    className="rounded border border-red-300 px-4 py-2 text-sm text-red-700 disabled:opacity-50 dark:border-red-800 dark:text-red-400"
+                    className="btn-danger-outline rounded border border-red-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-red-800"
                   >
                     {t("deleteButton")}
                   </button>

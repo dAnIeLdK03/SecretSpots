@@ -77,7 +77,7 @@ export function CheckInModal({ spotId, onClose }: CheckInModalProps) {
           <div className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold">{t("successTitle")}</h2>
             <div className="flex justify-end">
-              <button type="button" onClick={onClose} className="rounded bg-trail px-4 py-2 text-on-trail">
+              <button type="button" onClick={onClose} className="btn-primary rounded px-4 py-2">
                 {t("closeButton")}
               </button>
             </div>
@@ -88,13 +88,13 @@ export function CheckInModal({ spotId, onClose }: CheckInModalProps) {
             <PhotoUpload label={t("photoLabel")} value={photoUrl} onChange={setPhotoUrl} />
             {error ? <ErrorMessage>{error}</ErrorMessage> : null}
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={onClose} className="rounded px-4 py-2 text-dim">
+              <button type="button" onClick={onClose} className="btn-quiet rounded px-4 py-2">
                 {t("cancelButton")}
               </button>
               <button
                 type="submit"
                 disabled={submitting || !photoUrl}
-                className="rounded bg-trail px-4 py-2 text-on-trail disabled:opacity-50"
+                className="btn-primary rounded px-4 py-2 disabled:opacity-50"
               >
                 {submitting ? t("submitting") : t("submitButton")}
               </button>

@@ -48,7 +48,7 @@ export function CallbackClient() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <ErrorMessage>{error}</ErrorMessage>
-        <button type="button" onClick={() => router.push("/login")} className="rounded px-4 py-2 text-sm underline">
+        <button type="button" onClick={() => router.push("/login")} className="btn-quiet rounded px-4 py-2 text-sm">
           {t("loginLink")}
         </button>
       </div>

@@ -86,14 +86,14 @@ export function CommentListItem({ comment }: { comment: CommentResponse }) {
                 setText(comment.text);
                 setError(null);
               }}
-              className="text-dim"
+              className="btn-quiet rounded px-3 py-1"
             >
               {t("cancelButton")}
             </button>
             <button
               type="submit"
               disabled={submitting || !text.trim()}
-              className="rounded bg-trail px-3 py-1 text-on-trail disabled:opacity-50"
+              className="btn-primary rounded px-3 py-1 disabled:opacity-50"
             >
               {submitting ? t("saving") : t("saveButton")}
             </button>
@@ -116,20 +116,20 @@ export function CommentListItem({ comment }: { comment: CommentResponse }) {
       </div>
       {isAuthor ? (
         <div className="flex shrink-0 gap-2 text-xs">
-          <button onClick={() => setEditing(true)} className="text-dim">
+          <button onClick={() => setEditing(true)} className="btn-quiet rounded px-3 py-1">
             {t("editButton")}
           </button>
           <button
             onClick={() => setConfirmingDelete(true)}
             disabled={deleting}
-            className="text-red-700 disabled:opacity-50 dark:text-red-400"
+            className="btn-quiet rounded px-3 py-1 text-red-700 disabled:opacity-50 dark:text-red-400"
           >
             {t("deleteButton")}
           </button>
         </div>
       ) : (
         <div className="flex shrink-0 gap-2 text-xs">
-          <button onClick={() => setShowReportModal(true)} className="text-dim">
+          <button onClick={() => setShowReportModal(true)} className="btn-quiet rounded px-3 py-1">
             {t("reportButton")}
           </button>
         </div>

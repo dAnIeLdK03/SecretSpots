@@ -80,7 +80,7 @@ export function SpotRatingInput({ spotId, onRated }: SpotRatingInputProps) {
                 onMouseEnter={() => setHoverValue(value)}
                 onClick={() => setSelected(value)}
                 aria-label={t("rateWithStars", { count: value })}
-                className="disabled:opacity-50"
+                className="transition-transform enabled:hover:scale-110 disabled:opacity-50"
               >
                 <Star size={28} className="text-gold" fill={value <= displayValue ? "var(--fieldmap-gold)" : "none"} />
               </button>
@@ -95,7 +95,7 @@ export function SpotRatingInput({ spotId, onRated }: SpotRatingInputProps) {
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="text-link underline disabled:opacity-50"
+                  className="btn-primary rounded px-3 py-1 disabled:opacity-50"
                 >
                   {submitting ? t("submitting") : t("submitButton")}
                 </button>

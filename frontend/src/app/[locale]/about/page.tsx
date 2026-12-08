@@ -35,7 +35,7 @@ export default function AboutPage() {
         <p className="text-sm text-ink">{t("missionBody")}</p>
       </div>
 
-      <Link href="/map" className="self-center rounded bg-trail px-6 py-3 text-sm font-medium text-on-trail">
+      <Link href="/map" className="btn-primary self-center rounded px-6 py-3 text-sm font-medium">
         {t("ctaButton")}
       </Link>
     </div>

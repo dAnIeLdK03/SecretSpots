@@ -116,14 +116,14 @@ export function RejectSpotModal({ spotName, isRemoval, busy, onConfirm, onClose 
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="flex-1 rounded-lg border border-contour px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="btn-secondary flex-1 rounded-lg border border-contour px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {t("cancelButton")}
             </button>
             <button
               type="submit"
               disabled={busy || reason.length === 0}
-              className="flex-1 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-50"
+              className="btn-danger flex-1 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {isRemoval ? t("confirmRemoveButton") : t("confirmRejectButton")}
             </button>
