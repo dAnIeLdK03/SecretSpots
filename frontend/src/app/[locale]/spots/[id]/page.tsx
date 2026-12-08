@@ -5,7 +5,13 @@ import { useParams } from "next/navigation";
 import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { Clock, MapPin, Navigation, Tag } from "lucide-react";
 import { DirectionsLinks } from "@/components/DirectionsLinks";
-import { cancelSpotChangeRequest, deleteSpot, getMySpotChangeRequest, getSpot } from "@/lib/spotsApi";
+import {
+  cancelSpotChangeRequest,
+  deleteSpot,
+  dismissSpotChangeRejection,
+  getMySpotChangeRequest,
+  getSpot,
+} from "@/lib/spotsApi";
 import type { SpotChangeRequest, SpotResponse } from "@/lib/spotsApi";
 import { ApiError, getErrorMessage } from "@/lib/apiClient";
 import { formatRelativeTime } from "@/lib/relativeTime";
@@ -152,6 +158,16 @@ function SpotDetailContent({ id }: { id: string }) {
     }
   }
 
+  async function handleDismissRejection() {
+    setError(null);
+    try {
+      await dismissSpotChangeRejection(spot.id);
+      setChangeRequest(null);
+    } catch (err) {
+      setError(getErrorMessage(err, t("unknownError")));
+    }
+  }
+
   const pendingRequest = changeRequest?.status === "Pending" ? changeRequest : null;
 
   function handleCheckInClick() {
@@ -228,6 +244,12 @@ function SpotDetailContent({ id }: { id: string }) {
                   {t("rejectionReasonLabel")}: {changeRequest.rejectionReason}
                 </p>
               ) : null}
+              <button
+                onClick={handleDismissRejection}
+                className="btn-danger-outline mt-2 rounded border border-red-300 px-3 py-1 dark:border-red-800"
+              >
+                {t("dismissRejectionButton")}
+              </button>
             </div>
           ) : null}
           <h1 className="text-2xl font-semibold">{spot.name}</h1>

@@ -176,6 +176,7 @@
     "editPendingNotice": "Your edit is waiting for admin review.",
     "deletionPendingNotice": "Your deletion request is waiting for admin review.",
     "cancelChangeRequestButton": "Cancel request",
+    "dismissRejectionButton": "Got it",
     "editRejectedNotice": "An admin rejected your last edit.",
     "deletionRejectedNotice": "An admin rejected your deletion request.",
     "moderationStatus": {
