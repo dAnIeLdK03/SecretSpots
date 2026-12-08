@@ -109,7 +109,7 @@ export default function LandingPage() {
           <button
             onClick={() => handleCategoryChange("All")}
             className={`rounded-full px-4 py-2 text-sm font-medium ${
-              categoryFilter === "All" ? "bg-trail text-on-trail" : "bg-card text-ink"
+              categoryFilter === "All" ? "btn-primary" : "btn-quiet"
             }`}
           >
             {t("allSpotsFilter")}
@@ -119,7 +119,7 @@ export default function LandingPage() {
               key={category}
               onClick={() => handleCategoryChange(category)}
               className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ${
-                categoryFilter === category ? "bg-trail text-on-trail" : "bg-card text-ink"
+                categoryFilter === category ? "btn-primary" : "btn-quiet"
               }`}
             >
               <CategoryIcon category={category} size={14} />
@@ -141,7 +141,7 @@ export default function LandingPage() {
                 : t("featuredSubtitle")}
             </p>
           </div>
-          <Link href="/map" className="rounded bg-ink px-4 py-2 text-sm font-medium text-paper">
+          <Link href="/map" className="btn-solid rounded px-4 py-2 text-sm font-medium">
             {t("exploreMapButton")}
           </Link>
         </div>
@@ -161,7 +161,7 @@ export default function LandingPage() {
             <button
               onClick={handleLoadMore}
               disabled={loadingMore}
-              className="rounded border border-contour px-4 py-2 text-sm disabled:opacity-50"
+              className="btn-secondary rounded border border-contour px-4 py-2 text-sm disabled:opacity-50"
             >
               {t("loadMoreSpots")}
             </button>
@@ -175,10 +175,7 @@ export default function LandingPage() {
             <h3 className="text-lg font-semibold">{t("ctaTitle")}</h3>
             <p className="text-sm opacity-70">{t("ctaSubtitle")}</p>
           </div>
-          <Link
-            href="/map"
-            className="rounded-full bg-trail px-5 py-3 text-sm font-medium whitespace-nowrap text-on-trail"
-          >
+          <Link href="/map" className="btn-primary rounded-full px-5 py-3 text-sm font-medium whitespace-nowrap">
             {t("addASpot")}
           </Link>
         </div>

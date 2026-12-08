@@ -246,20 +246,11 @@ function AssistantChatWidget() {
             <h2 className="text-sm font-semibold">{t("title")}</h2>
             <div className="flex items-center gap-1">
               {messages.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={startNewChat}
-                  className="rounded px-2 py-1 text-xs text-dim hover:text-ink"
-                >
+                <button type="button" onClick={startNewChat} className="btn-quiet rounded px-2 py-1 text-xs">
                   {t("newChat")}
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={close}
-                aria-label={tCommon("close")}
-                className="rounded p-1 text-dim hover:text-ink"
-              >
+              <button type="button" onClick={close} aria-label={tCommon("close")} className="btn-quiet rounded p-1">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
@@ -312,7 +303,7 @@ function AssistantChatWidget() {
                   onClick={() => abortRef.current?.abort()}
                   aria-label={t("stop")}
                   title={t("stop")}
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-paper-light"
+                  className="btn-solid flex size-10 shrink-0 items-center justify-center rounded-full"
                 >
                   <Square size={16} fill="currentColor" aria-hidden="true" />
                 </button>
@@ -322,7 +313,7 @@ function AssistantChatWidget() {
                   disabled={!input.trim()}
                   aria-label={t("send")}
                   title={t("send")}
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-trail text-on-trail disabled:opacity-50"
+                  className="btn-primary flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-50"
                 >
                   <Send size={16} aria-hidden="true" />
                 </button>
@@ -339,7 +330,7 @@ function AssistantChatWidget() {
         onClick={isOpen ? close : open}
         aria-label={t("openLabel")}
         aria-expanded={isOpen}
-        className={`fixed right-6 z-40 flex size-14 items-center justify-center rounded-full bg-trail text-on-trail shadow-lg ${bottomClass}`}
+        className={`btn-primary fixed right-6 z-40 flex size-14 items-center justify-center rounded-full shadow-lg ${bottomClass}`}
       >
         {isOpen ? <X size={24} aria-hidden="true" /> : <MessageCircle size={24} aria-hidden="true" />}
       </button>

@@ -90,7 +90,7 @@ export default function SettingsPage() {
               <button
                 onClick={handleResendVerification}
                 disabled={resending}
-                className="w-fit rounded border border-contour px-4 py-2 text-sm disabled:opacity-50"
+                className="btn-secondary w-fit rounded border border-contour px-4 py-2 text-sm disabled:opacity-50"
               >
                 {resending ? tAuth("resendVerificationSending") : tAuth("resendVerificationButton")}
               </button>
@@ -112,7 +112,7 @@ export default function SettingsPage() {
         <button
           onClick={() => setConfirmingDelete(true)}
           disabled={deleting}
-          className="w-fit rounded-full bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-50"
+          className="btn-danger w-fit rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
         >
           {t("deleteAccountButton")}
         </button>

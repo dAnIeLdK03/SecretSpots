@@ -83,13 +83,13 @@ export function EditSpotModal({ spot, onClose, onSubmitted }: EditSpotModalProps
           <MultiPhotoUpload label={t("photoUrlLabel")} photoUrls={photoUrls} onChange={setPhotoUrls} />
           {error ? <ErrorMessage>{error}</ErrorMessage> : null}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="rounded px-4 py-2 text-dim">
+            <button type="button" onClick={onClose} className="btn-quiet rounded px-4 py-2">
               {t("cancelButton")}
             </button>
             <button
               type="submit"
               disabled={submitting || photoUrls.length === 0}
-              className="rounded bg-trail px-4 py-2 text-on-trail disabled:opacity-50"
+              className="btn-primary rounded px-4 py-2 disabled:opacity-50"
             >
               {submitting ? t("saving") : t("submitForReviewButton")}
             </button>
