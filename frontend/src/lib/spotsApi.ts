@@ -156,6 +156,10 @@ export function cancelSpotChangeRequest(spotId: string): Promise<void> {
   return apiFetchVoid(`/spots/${spotId}/change-request`, { method: "DELETE" });
 }
 
+export function dismissSpotChangeRejection(spotId: string): Promise<void> {
+  return apiFetchVoid(`/spots/${spotId}/change-request/rejection`, { method: "DELETE" });
+}
+
 export function getSpot(id: string, signal?: AbortSignal): Promise<SpotResponse> {
   return apiFetch<SpotResponse>(`/spots/${id}`, { signal });
 }

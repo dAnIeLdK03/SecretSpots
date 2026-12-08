@@ -176,6 +176,7 @@
     "editPendingNotice": "Редакцията ви чака преглед от администратор.",
     "deletionPendingNotice": "Заявката ви за изтриване чака преглед от администратор.",
     "cancelChangeRequestButton": "Откажи заявката",
+    "dismissRejectionButton": "Разбрах",
     "editRejectedNotice": "Администратор отхвърли последната ви редакция.",
     "deletionRejectedNotice": "Администратор отхвърли заявката ви за изтриване.",
     "moderationStatus": {
