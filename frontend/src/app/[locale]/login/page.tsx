@@ -34,7 +34,7 @@ export default function LoginPage() {
       await establishSession(result);
       trackEvent("login");
       clearDraftState("login.email", "login.password", "login.rememberMe");
-      router.push("/account");
+      router.push("/");
     } catch (err) {
       setError(getErrorMessage(err, t("unknownError")));
       setSubmitting(false);
@@ -54,7 +54,7 @@ export default function LoginPage() {
         <div className="flex w-full max-w-sm flex-col gap-3 rounded-md border border-contour p-4">
           <p className="text-sm">{t("continueAs", { name: restoredUser.displayName })}</p>
           <div className="flex gap-2">
-            <Link href="/account" className="rounded bg-trail px-4 py-2 text-sm text-on-trail">
+            <Link href="/" className="rounded bg-trail px-4 py-2 text-sm text-on-trail">
               {t("continueButton")}
             </Link>
             <button

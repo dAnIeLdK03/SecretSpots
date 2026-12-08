@@ -121,5 +121,5 @@ test("forgot password lets a user set a new password and log in with it", async 
   await freshPage.getByLabel("Имейл").fill(email);
   await freshPage.getByLabel("Парола").fill(newPassword);
   await freshPage.getByRole("button", { name: "Вход" }).click();
-  await expect(freshPage.getByRole("heading", { name: "Моят акаунт" })).toBeVisible();
+  await expect(freshPage).toHaveURL(/\/bg\/?$/);
 });
