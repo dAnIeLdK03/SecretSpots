@@ -47,12 +47,20 @@ public static class GetNotifications
             var baseQuery = db.Notifications
                 .Where(n => n.UserId == userContext.UserId && (!n.IsRead || n.ReadAt >= readCutoff));
 
+            // A spot can disappear after the notification was written (a soft-deleted rejected spot
+            // keeps its notifications' links), so the link is only returned while it still leads
+            // somewhere. db.Spots already hides soft-deleted spots.
             return await baseQuery
                 .OrderByDescending(n => n.CreatedAt)
+                .Select(n => new { Notification = n, SpotExists = db.Spots.Any(s => s.Id == n.RelatedSpotId) })
                 .ToPagedResponseAsync(
                     query.Page,
                     query.PageSize,
-                    n => NotificationResponseFactory.Create(n, localizer),
+                    x =>
+                    {
+                        var response = NotificationResponseFactory.Create(x.Notification, localizer);
+                        return x.SpotExists ? response : response with { RelatedSpotId = null };
+                    },
                     cancellationToken);
         }
     }

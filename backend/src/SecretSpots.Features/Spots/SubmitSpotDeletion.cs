@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using SecretSpots.Domain;
@@ -14,7 +15,23 @@ namespace SecretSpots.Features.Spots;
 // runs SpotDeletionCleanup). Replaces any request still pending for the spot, including an edit.
 public static class SubmitSpotDeletion
 {
-    public record Command(Guid SpotId) : IRequest<Result<SpotChangeRequestResponse>>;
+    public const int MaxReasonLength = 500;
+
+    // SpotId comes from the route, not the request body.
+    public record RequestBody(string Reason);
+
+    public record Command(Guid SpotId, string Reason) : IRequest<Result<SpotChangeRequestResponse>>;
+
+    public class Validator : AbstractValidator<Command>
+    {
+        public Validator(IStringLocalizer<SharedResources> localizer)
+        {
+            RuleFor(c => c.Reason)
+                .NotEmpty().WithMessage(localizer[SpotsMessageKeys.DeletionReasonRequired].Value)
+                .MaximumLength(MaxReasonLength)
+                .WithMessage(localizer[SpotsMessageKeys.DeletionReasonTooLong, MaxReasonLength].Value);
+        }
+    }
 
     public class Handler(
         IAppDbContext db,
@@ -34,9 +51,10 @@ public static class SubmitSpotDeletion
 
             var spot = owned.Value;
 
-            // A deletion proposes nothing beyond its type.
+            // A deletion proposes nothing beyond its type, only explains itself.
             var (request, replacedPhotoUrls) = await PendingSpotChangeRequests.SubmitAsync(
-                db, spot, userContext.UserId, SpotChangeRequestType.Deletion, _ => { }, cancellationToken);
+                db, spot, userContext.UserId, SpotChangeRequestType.Deletion,
+                r => r.RequestReason = command.Reason.Trim(), cancellationToken);
 
             await SpotPhotoCleanup.DeleteUnusedAsync(
                 db, photoStorage, replacedPhotoUrls, spot.PhotoUrls, spot.Id, logger, cancellationToken);

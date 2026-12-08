@@ -17,6 +17,8 @@ public static class SpotsMessageKeys
     public const string NotYourSpot = "Spots.NotYourSpot";
     public const string NoChanges = "Spots.NoChanges";
     public const string ChangeRequestNotFound = "Spots.ChangeRequestNotFound";
+    public const string DeletionReasonRequired = "Spots.DeletionReasonRequired";
+    public const string DeletionReasonTooLong = "Spots.DeletionReasonTooLong";
     public const string PageOutOfRange = "Spots.PageOutOfRange";
     public const string PageSizeOutOfRange = "Spots.PageSizeOutOfRange";
     public const string AdminsCannotCreateSpots = "Spots.AdminsCannotCreateSpots";

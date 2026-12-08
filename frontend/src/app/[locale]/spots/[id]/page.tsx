@@ -32,7 +32,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { trackEvent } from "@/lib/analytics";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { StatusMessage } from "@/components/StatusMessage";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { DeletionRequestModal } from "@/components/DeletionRequestModal";
 import { useToast } from "@/hooks/useToast";
 import { AdminSpotCheckInPhotos } from "@/components/AdminSpotCheckInPhotos";
 import { UserRole } from "@/lib/userRole";
@@ -129,12 +129,12 @@ function SpotDetailContent({ id }: { id: string }) {
   const { spot } = state;
   const isOwner = authStatus === "authenticated" && user?.id === spot.createdByUserId;
 
-  async function handleDeleteConfirmed() {
+  async function handleDeleteConfirmed(reason: string) {
     setConfirmingDelete(false);
     setDeleting(true);
     setError(null);
     try {
-      setChangeRequest(await deleteSpot(spot.id));
+      setChangeRequest(await deleteSpot(spot.id, reason));
       showToast(t("toastDeletionRequested"));
       trackEvent("spot_deletion_requested", { spotId: spot.id });
     } catch (err) {
@@ -384,13 +384,7 @@ function SpotDetailContent({ id }: { id: string }) {
 
       {showCheckInModal ? <CheckInModal spotId={spot.id} onClose={() => setShowCheckInModal(false)} /> : null}
       {confirmingDelete ? (
-        <ConfirmDialog
-          title={t("deleteButton")}
-          message={t("deleteConfirm")}
-          confirmLabel={t("deleteButton")}
-          onConfirm={handleDeleteConfirmed}
-          onCancel={() => setConfirmingDelete(false)}
-        />
+        <DeletionRequestModal onConfirm={handleDeleteConfirmed} onClose={() => setConfirmingDelete(false)} />
       ) : null}
       {showReportModal ? <ReportModal onClose={() => setShowReportModal(false)} onSubmit={handleReportSubmit} /> : null}
       {showEditModal ? (

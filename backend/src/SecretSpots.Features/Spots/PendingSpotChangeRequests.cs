@@ -82,6 +82,7 @@ public static class PendingSpotChangeRequests
         request.ProposedDescription = null;
         request.ProposedCategory = null;
         request.ProposedPhotoUrls = null;
+        request.RequestReason = null;
         setProposal(request);
     }
 }

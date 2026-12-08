@@ -216,6 +216,12 @@ export default function AdminSpotChangesPage() {
                 {isDeletion ? (
                   <div className="flex flex-col gap-3">
                     <p className="text-sm">{t("deletionDescription")}</p>
+                    {request.requestReason ? (
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs text-dim">{t("requestReasonLabel")}</span>
+                        <p className="text-sm font-medium break-words whitespace-pre-wrap">{request.requestReason}</p>
+                      </div>
+                    ) : null}
                     <PhotoStrip
                       photoUrls={request.currentPhotoUrls}
                       highlight={new Set()}

@@ -41,7 +41,7 @@ public class SubmitSpotDeletionTests
         var spot = await SeedAsync(db, creatorId);
 
         var handler = CreateHandler(db, creatorId);
-        var result = await handler.Handle(new SubmitSpotDeletion.Command(spot.Id), CancellationToken.None);
+        var result = await handler.Handle(new SubmitSpotDeletion.Command(spot.Id, "No longer accessible"), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(SpotChangeRequestType.Deletion, result.Value.Type);
@@ -55,7 +55,7 @@ public class SubmitSpotDeletionTests
         await using var db = TestDbContextFactory.Create();
         var handler = CreateHandler(db, Guid.NewGuid());
 
-        var result = await handler.Handle(new SubmitSpotDeletion.Command(Guid.NewGuid()), CancellationToken.None);
+        var result = await handler.Handle(new SubmitSpotDeletion.Command(Guid.NewGuid(), "No longer accessible"), CancellationToken.None);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(SpotsMessageKeys.NotFound, result.Error.Code);
@@ -70,7 +70,7 @@ public class SubmitSpotDeletionTests
         var spot = await SeedAsync(db, creatorId);
 
         var handler = CreateHandler(db, Guid.NewGuid());
-        var result = await handler.Handle(new SubmitSpotDeletion.Command(spot.Id), CancellationToken.None);
+        var result = await handler.Handle(new SubmitSpotDeletion.Command(spot.Id, "No longer accessible"), CancellationToken.None);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(SpotsMessageKeys.NotYourSpot, result.Error.Code);
