@@ -36,7 +36,7 @@ test("register, log in, create a spot, check in, and see it in the check-in hist
   await page.getByRole("button", { name: "Вход" }).click();
   const loginResponse = await loginResponsePromise;
   const { accessToken } = (await loginResponse.json()) as { accessToken: string };
-  await expect(page.getByRole("heading", { name: "Моят акаунт" })).toBeVisible();
+  await expect(page).toHaveURL(/\/bg\/?$/);
 
   // Create a spot at a fixed location — mock geolocation so "Add spot here"
   // and the later check-in call agree on coordinates (keeps the distance

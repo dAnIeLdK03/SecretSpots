@@ -28,7 +28,7 @@ export function CallbackClient() {
 
     exchangeExternalAuthCode(code)
       .then(establishSession)
-      .then(() => router.push("/account"))
+      .then(() => router.push("/"))
       .catch((err) => setExchangeError(getErrorMessage(err, t("unknownError"))));
   }, [errorCode, code, router, t]);
 
