@@ -251,6 +251,16 @@ function MapPageContent() {
           {locating ? t("locating") : t("useMyLocation")}
         </button>
 
+        {/* On a phone the centred top button would sit on the search box, so there it joins the column. */}
+        {showSearchHere ? (
+          <button
+            onClick={() => void search({ lat: viewState.latitude, lng: viewState.longitude }, radiusKm)}
+            className="rounded bg-ink px-3 py-2 text-left text-sm text-paper-light shadow sm:hidden"
+          >
+            {t("searchThisArea")}
+          </button>
+        ) : null}
+
         {loadError ? (
           <div
             role="alert"
@@ -270,7 +280,7 @@ function MapPageContent() {
       {showSearchHere ? (
         <button
           onClick={() => void search({ lat: viewState.latitude, lng: viewState.longitude }, radiusKm)}
-          className="absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded bg-ink px-4 py-2 text-sm text-paper-light shadow"
+          className="absolute top-4 left-1/2 z-10 hidden -translate-x-1/2 rounded bg-ink px-4 py-2 text-sm text-paper-light shadow sm:block"
         >
           {t("searchThisArea")}
         </button>
