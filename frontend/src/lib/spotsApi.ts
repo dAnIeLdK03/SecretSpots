@@ -48,6 +48,8 @@ export interface SpotSearchResult {
   latitude: number;
   longitude: number;
   createdByUserId: string;
+  averageRating: number;
+  ratingsCount: number;
   createdAt: string;
   moderationStatus: SpotModerationStatus;
   rejectionReason: string | null;

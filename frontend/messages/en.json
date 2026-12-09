@@ -257,6 +257,7 @@
   },
   "Ratings": {
     "summary": "{average} · {count} ratings",
+    "cardLabel": "Rated {average} out of 5 by {count, plural, one {# person} other {# people}}",
     "noRatingsYet": "No ratings yet",
     "rateWithStars": "Rate {count} stars",
     "yourRating": "Your rating: {value}/5",
