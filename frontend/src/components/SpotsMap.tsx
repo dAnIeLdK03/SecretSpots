@@ -11,6 +11,8 @@ import type { NearbySpot } from "@/lib/spotsApi";
 import { CategoryIcon } from "./CategoryIcon";
 import { DirectionsLinks } from "./DirectionsLinks";
 import { collapseAttribution } from "@/lib/mapAttribution";
+import { distanceKm } from "@/lib/distance";
+import { useGeolocationStore } from "@/store/useGeolocationStore";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -21,6 +23,9 @@ const BULGARIA_BOUNDS: [[number, number], [number, number]] = [
   [22.3, 41.2],
   [28.65, 44.25],
 ];
+
+// Closest zoom level a spot selection zooms in to when the map is further out than this.
+const SELECTED_SPOT_MIN_ZOOM = 12;
 
 export interface MapViewState {
   longitude: number;
@@ -60,6 +65,7 @@ export function SpotsMap({
   const t = useTranslations("Spots");
   const tCommon = useTranslations("Common");
   // globalThis.Map: plain `Map` in this file is the react-map-gl component.
+  const userCoords = useGeolocationStore((state) => state.coords);
   const mapRef = useRef<MapRef>(null);
   const markerButtonsRef = useRef(new globalThis.Map<string, HTMLButtonElement>());
 
@@ -76,14 +82,28 @@ export function SpotsMap({
   // Selecting a spot brings it into view: the popup opens above the marker, so the marker is
   // placed below the middle of the map — otherwise the popup can end up under the search controls
   // or off the top edge, especially on a phone.
+  function focusSpot(longitude: number, latitude: number) {
+    const map = mapRef.current;
+    if (!map) return;
+    const offsetY = Math.min(220, map.getContainer().clientHeight * 0.3);
+    // Zoomed out, the map's Bulgaria bounds leave no room to pan the spot down from the top edge,
+    // so it also zooms in a bit; already closer than that, the zoom is left alone.
+    map.easeTo({
+      center: [longitude, latitude],
+      zoom: Math.max(map.getZoom(), SELECTED_SPOT_MIN_ZOOM),
+      offset: [0, offsetY],
+      duration: 400,
+    });
+  }
+
+  // A spot selected from outside (the search box, a "View on map" link). Clicking a marker also
+  // focuses it directly below, because pressing the already-open spot again changes no state.
   const selectedId = selectedSpot?.id;
   const selectedLongitude = selectedSpot?.longitude;
   const selectedLatitude = selectedSpot?.latitude;
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || selectedId === undefined || selectedLongitude === undefined || selectedLatitude === undefined) return;
-    const offsetY = Math.min(180, map.getContainer().clientHeight * 0.25);
-    map.easeTo({ center: [selectedLongitude, selectedLatitude], offset: [0, offsetY], duration: 400 });
+    if (selectedId === undefined || selectedLongitude === undefined || selectedLatitude === undefined) return;
+    focusSpot(selectedLongitude, selectedLatitude);
   }, [selectedId, selectedLongitude, selectedLatitude]);
 
   // Closing from the keyboard (Escape or the × button) puts focus back on the marker that opened
@@ -128,6 +148,7 @@ export function SpotsMap({
             onClick={(e) => {
               e.originalEvent.stopPropagation();
               onSelectSpot(spot);
+              focusSpot(spot.longitude, spot.latitude);
             }}
           >
             <button
@@ -194,8 +215,15 @@ export function SpotsMap({
                 <img src={selectedSpot.photoUrl} alt={selectedSpot.name} className="h-full w-full object-cover" />
               </div>
               <div className="mt-0.5 flex items-center justify-between">
-                <span className="text-xs text-zinc-500">{formatDistance(selectedSpot.distanceKm, t)}</span>
-                <Link href={`/spots/${selectedSpot.id}`} className="font-medium underline">
+                {userCoords ? (
+                  <span className="text-xs text-zinc-500">
+                    {formatDistance(
+                      distanceKm(userCoords, { lat: selectedSpot.latitude, lng: selectedSpot.longitude }),
+                      t,
+                    )}
+                  </span>
+                ) : null}
+                <Link href={`/spots/${selectedSpot.id}`} className="ml-auto font-medium underline">
                   {t("viewDetails")}
                 </Link>
               </div>
