@@ -24,6 +24,9 @@ const BULGARIA_BOUNDS: [[number, number], [number, number]] = [
   [28.65, 44.25],
 ];
 
+// Closest zoom level a spot selection zooms in to when the map is further out than this.
+const SELECTED_SPOT_MIN_ZOOM = 12;
+
 export interface MapViewState {
   longitude: number;
   latitude: number;
@@ -79,14 +82,28 @@ export function SpotsMap({
   // Selecting a spot brings it into view: the popup opens above the marker, so the marker is
   // placed below the middle of the map — otherwise the popup can end up under the search controls
   // or off the top edge, especially on a phone.
+  function focusSpot(longitude: number, latitude: number) {
+    const map = mapRef.current;
+    if (!map) return;
+    const offsetY = Math.min(220, map.getContainer().clientHeight * 0.3);
+    // Zoomed out, the map's Bulgaria bounds leave no room to pan the spot down from the top edge,
+    // so it also zooms in a bit; already closer than that, the zoom is left alone.
+    map.easeTo({
+      center: [longitude, latitude],
+      zoom: Math.max(map.getZoom(), SELECTED_SPOT_MIN_ZOOM),
+      offset: [0, offsetY],
+      duration: 400,
+    });
+  }
+
+  // A spot selected from outside (the search box, a "View on map" link). Clicking a marker also
+  // focuses it directly below, because pressing the already-open spot again changes no state.
   const selectedId = selectedSpot?.id;
   const selectedLongitude = selectedSpot?.longitude;
   const selectedLatitude = selectedSpot?.latitude;
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || selectedId === undefined || selectedLongitude === undefined || selectedLatitude === undefined) return;
-    const offsetY = Math.min(180, map.getContainer().clientHeight * 0.25);
-    map.easeTo({ center: [selectedLongitude, selectedLatitude], offset: [0, offsetY], duration: 400 });
+    if (selectedId === undefined || selectedLongitude === undefined || selectedLatitude === undefined) return;
+    focusSpot(selectedLongitude, selectedLatitude);
   }, [selectedId, selectedLongitude, selectedLatitude]);
 
   // Closing from the keyboard (Escape or the × button) puts focus back on the marker that opened
@@ -131,6 +148,7 @@ export function SpotsMap({
             onClick={(e) => {
               e.originalEvent.stopPropagation();
               onSelectSpot(spot);
+              focusSpot(spot.longitude, spot.latitude);
             }}
           >
             <button
