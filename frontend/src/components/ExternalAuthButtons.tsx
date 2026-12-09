@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { API_BASE_URL } from "@/lib/apiClient";
+import { AUTH_API_BASE_URL } from "@/lib/apiClient";
 
 function GoogleIcon() {
   return (
@@ -47,7 +47,7 @@ export function ExternalAuthButtons() {
       </div>
       <div className="flex gap-3">
         <a
-          href={`${API_BASE_URL}/auth/google`}
+          href={`${AUTH_API_BASE_URL}/auth/google`}
           aria-label={t("continueWithGoogle")}
           title={t("continueWithGoogle")}
           className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5"
@@ -55,7 +55,7 @@ export function ExternalAuthButtons() {
           <GoogleIcon />
         </a>
         <a
-          href={`${API_BASE_URL}/auth/facebook`}
+          href={`${AUTH_API_BASE_URL}/auth/facebook`}
           aria-label={t("continueWithFacebook")}
           title={t("continueWithFacebook")}
           className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5"

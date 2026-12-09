@@ -155,12 +155,15 @@ builder.Services.AddValidatorsFromAssembly(featuresAssembly);
 
 builder.Services.AddLocalization();
 
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+// Settings without which a feature can't work at all. Outside Development a missing one stops the
+// app at startup; in Development features like Resend or Google login stay optional.
+var validateRequiredOptions = !builder.Environment.IsDevelopment();
+builder.Services.AddRequiredOptions<JwtOptions>(builder.Configuration, "Jwt", validateRequiredOptions);
 builder.Services.Configure<CheckInOptions>(builder.Configuration.GetSection("CheckIn"));
 builder.Services.Configure<CommentOptions>(builder.Configuration.GetSection("Comments"));
 builder.Services.Configure<SpotSearchOptions>(builder.Configuration.GetSection("SpotSearch"));
 builder.Services.Configure<ReportsOptions>(builder.Configuration.GetSection("Reports"));
-builder.Services.Configure<R2Options>(builder.Configuration.GetSection("R2"));
+builder.Services.AddRequiredOptions<R2Options>(builder.Configuration, "R2", validateRequiredOptions);
 builder.Services.Configure<PhotoOptions>(builder.Configuration.GetSection("Photos"));
 builder.Services.Configure<NotificationsOptions>(builder.Configuration.GetSection("Notifications"));
 builder.Services.Configure<SavedSpotsOptions>(builder.Configuration.GetSection("SavedSpots"));
@@ -169,13 +172,13 @@ builder.Services.Configure<AdminSpotsOptions>(builder.Configuration.GetSection("
 builder.Services.Configure<SpotModerationOptions>(builder.Configuration.GetSection("SpotModeration"));
 builder.Services.Configure<RateLimitingOptions>(builder.Configuration.GetSection("RateLimiting"));
 
-builder.Services.Configure<GoogleAuthOptions>(builder.Configuration.GetSection("GoogleAuth"));
-builder.Services.Configure<FacebookAuthOptions>(builder.Configuration.GetSection("FacebookAuth"));
-builder.Services.Configure<ExternalAuthOptions>(builder.Configuration.GetSection("ExternalAuth"));
-builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
-builder.Services.Configure<PasswordResetOptions>(builder.Configuration.GetSection("PasswordReset"));
-builder.Services.Configure<EmailVerificationOptions>(builder.Configuration.GetSection("EmailVerification"));
-builder.Services.Configure<AdminSecurityOptions>(builder.Configuration.GetSection("AdminSecurity"));
+builder.Services.AddRequiredOptions<GoogleAuthOptions>(builder.Configuration, "GoogleAuth", validateRequiredOptions);
+builder.Services.AddRequiredOptions<FacebookAuthOptions>(builder.Configuration, "FacebookAuth", validateRequiredOptions);
+builder.Services.AddRequiredOptions<ExternalAuthOptions>(builder.Configuration, "ExternalAuth", validateRequiredOptions);
+builder.Services.AddRequiredOptions<ResendOptions>(builder.Configuration, "Resend", validateRequiredOptions);
+builder.Services.AddRequiredOptions<PasswordResetOptions>(builder.Configuration, "PasswordReset", validateRequiredOptions);
+builder.Services.AddRequiredOptions<EmailVerificationOptions>(builder.Configuration, "EmailVerification", validateRequiredOptions);
+builder.Services.AddRequiredOptions<AdminSecurityOptions>(builder.Configuration, "AdminSecurity", validateRequiredOptions);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();
@@ -184,14 +187,17 @@ builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Spot discovery assistant: off unless Assistant:Enabled. Assistant:Provider/Model pick the model
-// (a local Ollama model in development, Claude in production); the Anthropic key, when used, comes
-// from Anthropic:ApiKey in user-secrets/env — never appsettings — or ANTHROPIC_API_KEY.
+// (a local Ollama model, Claude, or a hosted OpenAI-compatible service such as Groq), and
+// Assistant:Fallbacks lists the models to move on to when it runs out of quota. Keys come from
+// user-secrets/env — never appsettings: Assistant:ApiKey, Assistant:Fallbacks:<n>:ApiKey, and for
+// Claude Anthropic:ApiKey or ANTHROPIC_API_KEY.
 builder.Services.Configure<AssistantOptions>(builder.Configuration.GetSection("Assistant"));
 builder.Services.AddScoped<AssistantTools>();
 builder.Services.AddKeyedSingleton<IChatClient>(AssistantChatClient.ServiceKey, (sp, _) => AssistantChatClient.Create(
     sp.GetRequiredService<IOptions<AssistantOptions>>().Value,
     builder.Configuration["Anthropic:ApiKey"],
-    sp.GetRequiredService<ILoggerFactory>()));
+    sp.GetRequiredService<ILoggerFactory>(),
+    sp.GetRequiredService<TimeProvider>()));
 builder.Services.AddSingleton<IJwtService, JwtService>();
 builder.Services.AddSingleton<IPhotoStorage, R2PhotoStorage>();
 
@@ -417,6 +423,13 @@ var forwardedHeadersOptions = new ForwardedHeadersOptions
 forwardedHeadersOptions.KnownNetworks.Clear();
 forwardedHeadersOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedHeadersOptions);
+app.UseTrustedProxyClientIp(builder.Configuration["ReverseProxy:SharedSecret"]);
+
+// The frontend's proxy forwards /api/auth/... as it is, so "/api" becomes the PathBase and the
+// routes stay /auth/...; requests without the prefix (development, direct calls) are unaffected.
+// UseRouting has to come after UsePathBase, or routing would run first and see the full path.
+app.UsePathBase("/api");
+app.UseRouting();
 
 // Registered this early so the correlation id also covers the exception handler and every
 // middleware below — an unhandled exception's log line still gets tagged with the same id that

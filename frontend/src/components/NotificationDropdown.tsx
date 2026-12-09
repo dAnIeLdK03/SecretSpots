@@ -51,7 +51,7 @@ export const NotificationDropdown = forwardRef<HTMLDivElement, NotificationDropd
       <div className="flex items-center justify-between border-b border-contour px-4 py-2">
         <span className="text-sm font-semibold">{t("title")}</span>
         {hasUnread ? (
-          <button onClick={() => markAllAsRead()} className="text-xs text-dim underline">
+          <button onClick={() => markAllAsRead()} className="btn-quiet rounded px-2 py-1 text-xs">
             {t("markAllAsRead")}
           </button>
         ) : null}
@@ -75,7 +75,7 @@ export const NotificationDropdown = forwardRef<HTMLDivElement, NotificationDropd
         <button
           onClick={() => loadMore()}
           disabled={status === "loadingMore"}
-          className="w-full border-t border-contour px-4 py-2 text-center text-sm text-dim disabled:opacity-50"
+          className="btn-quiet w-full border-t border-contour px-4 py-2 text-center text-sm disabled:opacity-50"
         >
           {status === "loadingMore" ? t("loadingMore") : t("loadMore")}
         </button>

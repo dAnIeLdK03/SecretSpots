@@ -17,4 +17,5 @@ public record AdminSpotChangeRequestResponse(
     string? ProposedName,
     string? ProposedDescription,
     SpotCategory? ProposedCategory,
-    IReadOnlyList<string>? ProposedPhotoUrls);
+    IReadOnlyList<string>? ProposedPhotoUrls,
+    string? RequestReason);

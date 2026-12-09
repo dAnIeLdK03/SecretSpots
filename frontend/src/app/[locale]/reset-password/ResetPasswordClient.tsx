@@ -74,11 +74,7 @@ export function ResetPasswordClient() {
             />
           </label>
           {error ? <ErrorMessage>{error}</ErrorMessage> : null}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded bg-trail px-4 py-2 text-on-trail disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className="btn-primary rounded px-4 py-2 disabled:opacity-50">
             {submitting ? t("resetPasswordSubmitting") : t("resetPasswordButton")}
           </button>
         </form>

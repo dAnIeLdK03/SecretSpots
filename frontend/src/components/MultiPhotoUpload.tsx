@@ -78,8 +78,10 @@ export function MultiPhotoUpload({
   const canAddMore = photoUrls.length < maxCount;
 
   const labelClass = dark ? "text-zinc-300" : "text-dim";
-  const moveButtonClass = dark ? "text-zinc-300" : "text-dim";
-  const removeButtonClass = dark ? "text-red-400" : "text-red-700 dark:text-red-400";
+  const moveButtonClass = dark ? "bg-white/10 text-zinc-300 enabled:hover:bg-white/20" : "btn-quiet";
+  const removeButtonClass = dark
+    ? "rounded px-2 py-1 bg-white/10 text-red-400 hover:bg-white/20"
+    : "btn-quiet rounded px-2 py-1 text-red-700 dark:text-red-400";
   const fileInputClass = dark
     ? "rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1 file:text-white"
     : "rounded border border-contour px-3 py-2 text-sm";
@@ -104,7 +106,7 @@ export function MultiPhotoUpload({
                     onClick={() => handleMove(index, -1)}
                     disabled={index === 0}
                     aria-label={t("moveLeft")}
-                    className={`${moveButtonClass} disabled:opacity-30`}
+                    className={`${moveButtonClass} rounded px-2 py-1 disabled:opacity-30`}
                   >
                     ◀
                   </button>
@@ -113,7 +115,7 @@ export function MultiPhotoUpload({
                     onClick={() => handleMove(index, 1)}
                     disabled={index === photoUrls.length - 1}
                     aria-label={t("moveRight")}
-                    className={`${moveButtonClass} disabled:opacity-30`}
+                    className={`${moveButtonClass} rounded px-2 py-1 disabled:opacity-30`}
                   >
                     ▶
                   </button>

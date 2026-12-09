@@ -66,7 +66,7 @@ function AdminUserDetailsContent({ id }: { id: string }) {
         href="/admin/users"
         aria-label={t("backToUsers")}
         title={t("backToUsers")}
-        className="self-start text-2xl leading-none text-dim hover:opacity-70"
+        className="btn-quiet self-start rounded-full px-3 py-1 text-2xl leading-none"
       >
         ←
       </Link>

@@ -47,6 +47,16 @@ export function getErrorMessage(err: unknown, fallback: string): string {
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
+// Where /auth/* goes. In production it's "/api" on this site, forwarded to the API by proxy.ts, so
+// the refresh cookie belongs to the frontend's own domain — a cookie of the API's domain would be
+// a third-party cookie, which Safari blocks. Everything else goes to the API directly.
+export const AUTH_API_BASE_URL = process.env.NEXT_PUBLIC_AUTH_API_URL ?? API_BASE_URL;
+
+// Plain concatenation, not new URL(path, base): the base may be relative ("/api") or carry a path.
+function apiUrl(path: string): string {
+  return `${path.startsWith("/auth/") ? AUTH_API_BASE_URL : API_BASE_URL}${path}`;
+}
+
 const AUTH_ENDPOINTS_EXEMPT_FROM_REFRESH = ["/auth/login", "/auth/register", "/auth/refresh"];
 
 let refreshPromise: Promise<string> | null = null;
@@ -62,7 +72,7 @@ export function refreshSession(): Promise<string> {
 
 async function performRefresh(): Promise<string> {
   const run = async (): Promise<string> => {
-    const response = await fetch(new URL("/auth/refresh", API_BASE_URL), {
+    const response = await fetch(apiUrl("/auth/refresh"), {
       method: "POST",
       credentials: "include",
       headers: {
@@ -105,7 +115,7 @@ async function doFetch(path: string, options: RequestInit = {}, isRetry = false)
   const isFormData = options.body instanceof FormData;
   const accessToken = useAuthStore.getState().accessToken;
 
-  const response = await fetch(new URL(path, API_BASE_URL), {
+  const response = await fetch(apiUrl(path), {
     ...options,
     credentials: "include",
     headers: {

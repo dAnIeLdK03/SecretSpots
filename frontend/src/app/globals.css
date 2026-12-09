@@ -72,6 +72,116 @@ body {
   }
 }
 
+/* Tailwind's preflight leaves buttons with the default cursor. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  input[type="file"],
+  input[type="checkbox"],
+  input[type="radio"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  input[type="file"]::file-selector-button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Button looks: color, hover and press only, so size and radius stay with the element.
+   In the components layer so a utility can still override any of it. Hover mixes toward ink,
+   which darkens in the light theme and lightens in the dark one, keeping the label readable. */
+@layer components {
+  .btn-primary,
+  .btn-solid,
+  .btn-surface,
+  .btn-secondary,
+  .btn-quiet,
+  .btn-danger,
+  .btn-danger-outline {
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.1s ease;
+  }
+
+  :is(.btn-primary, .btn-solid, .btn-surface, .btn-secondary, .btn-quiet, .btn-danger, .btn-danger-outline):active:not(
+      :disabled
+    ) {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background-color: var(--fieldmap-trail);
+    color: var(--fieldmap-on-trail);
+  }
+
+  .btn-solid {
+    background-color: var(--fieldmap-ink);
+    color: var(--fieldmap-paper-light);
+  }
+
+  .btn-surface {
+    background-color: var(--fieldmap-paper-light);
+    color: var(--fieldmap-ink);
+  }
+
+  .btn-quiet {
+    background-color: color-mix(in srgb, var(--fieldmap-ink) 8%, transparent);
+    color: var(--fieldmap-ink);
+  }
+
+  .btn-danger {
+    background-color: var(--color-red-700);
+    color: var(--color-white);
+  }
+
+  .btn-danger-outline {
+    color: var(--color-red-700);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-danger-outline {
+      color: var(--color-red-400);
+    }
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--fieldmap-trail) 85%, var(--fieldmap-ink));
+    }
+
+    .btn-solid:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--fieldmap-ink) 85%, var(--fieldmap-paper));
+    }
+
+    .btn-surface:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--fieldmap-paper-light) 88%, var(--fieldmap-ink));
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--fieldmap-ink) 8%, transparent);
+    }
+
+    .btn-quiet:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--fieldmap-ink) 16%, transparent);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-red-700) 85%, black);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-red-700) 12%, transparent);
+    }
+  }
+}
+
 /* Spot preview popup on the map — the MapLibre defaults (near-invisible
    shadow, tiny unstyled × button) read as broken against the cream map
    tiles, so give it real elevation and a legible close button. */

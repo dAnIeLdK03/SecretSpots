@@ -98,7 +98,7 @@ export function AdminSpotCheckInPhotos({ spotId, photoCount, onPhotoAdded }: Adm
                     type="button"
                     onClick={() => void handleAdd(checkIn.id, checkIn.photoUrl)}
                     disabled={spotFull || busyId !== null}
-                    className="flex items-center justify-center gap-1.5 rounded border border-contour px-2 py-1.5 text-xs disabled:opacity-50"
+                    className="btn-secondary flex items-center justify-center gap-1.5 rounded border border-contour px-2 py-1.5 text-xs disabled:opacity-50"
                   >
                     <ImagePlus size={14} aria-hidden="true" />
                     {t("addButton")}

@@ -54,7 +54,7 @@ export function ReportModal({ onClose, onSubmit }: ReportModalProps) {
           <>
             <p className="text-sm">{t("submittedMessage")}</p>
             <div className="mt-4 flex justify-end">
-              <button type="button" onClick={onClose} className="rounded bg-trail px-4 py-2 text-sm text-on-trail">
+              <button type="button" onClick={onClose} className="btn-primary rounded px-4 py-2 text-sm">
                 {t("closeButton")}
               </button>
             </div>
@@ -84,13 +84,13 @@ export function ReportModal({ onClose, onSubmit }: ReportModalProps) {
               </label>
               {error ? <ErrorMessage>{error}</ErrorMessage> : null}
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={onClose} className="text-dim">
+                <button type="button" onClick={onClose} className="btn-quiet rounded px-4 py-2 text-sm">
                   {t("cancelButton")}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded bg-trail px-4 py-2 text-sm text-on-trail disabled:opacity-50"
+                  className="btn-primary rounded px-4 py-2 text-sm disabled:opacity-50"
                 >
                   {submitting ? t("submitting") : t("submitButton")}
                 </button>

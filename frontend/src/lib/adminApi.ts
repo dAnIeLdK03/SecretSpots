@@ -140,6 +140,8 @@ export interface AdminSpotChangeRequest {
   proposedDescription: string | null;
   proposedCategory: SpotCategory | null;
   proposedPhotoUrls: string[] | null;
+  // Why the creator asked for deletion; null for edits and for requests made before it was required.
+  requestReason: string | null;
 }
 
 export function getAdminSpotChangeRequests(

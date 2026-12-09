@@ -512,6 +512,9 @@ namespace SecretSpots.Features.Common.Persistence.Migrations
                     b.Property<string>("RejectionReason")
                         .HasColumnType("text");
 
+                    b.Property<string>("RequestReason")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("RequestedByUserId")
                         .HasColumnType("uuid");
 

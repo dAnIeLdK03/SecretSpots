@@ -269,7 +269,7 @@ export default function AdminSpotsPage() {
                       <button
                         onClick={() => handleApprove(spot.id)}
                         disabled={busy}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-paper-light shadow-sm transition hover:opacity-90 disabled:opacity-50 md:flex-none"
+                        className="btn-solid flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm disabled:opacity-50 md:flex-none"
                       >
                         {/* Approving a Rejected spot undoes the rejection, so it reads as a restore. */}
                         {spot.moderationStatus === "Rejected" ? (

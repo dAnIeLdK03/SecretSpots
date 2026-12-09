@@ -312,6 +312,12 @@
   <data name="Spots.NoChanges" xml:space="preserve">
     <value>Nothing has changed — edit at least one field before submitting.</value>
   </data>
+  <data name="Spots.DeletionReasonRequired" xml:space="preserve">
+    <value>Please explain why you want the spot deleted.</value>
+  </data>
+  <data name="Spots.DeletionReasonTooLong" xml:space="preserve">
+    <value>The deletion reason must be at most {0} characters.</value>
+  </data>
   <data name="Spots.ChangeRequestNotFound" xml:space="preserve">
     <value>There is no change request for this spot.</value>
   </data>
@@ -371,6 +377,9 @@
   </data>
   <data name="Assistant.Unavailable" xml:space="preserve">
     <value>The assistant couldn't answer right now. Try again in a little while.</value>
+  </data>
+  <data name="Assistant.Exhausted" xml:space="preserve">
+    <value>The assistant has reached its limit for now. Try again later.</value>
   </data>
   <data name="Assistant.NoAnswer" xml:space="preserve">
     <value>The assistant didn't find an answer. Try asking more specifically.</value>

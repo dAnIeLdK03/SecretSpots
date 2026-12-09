@@ -123,7 +123,7 @@ export default function AdminReportsPage() {
                     <button
                       onClick={() => handleDismiss(report.id)}
                       disabled={busyId === report.id}
-                      className="rounded border border-contour px-3 py-1 disabled:opacity-50"
+                      className="btn-secondary rounded border border-contour px-3 py-1 disabled:opacity-50"
                     >
                       {t("dismissButton")}
                     </button>
@@ -131,7 +131,7 @@ export default function AdminReportsPage() {
                       <button
                         onClick={() => setConfirmingDelete(report)}
                         disabled={busyId === report.id}
-                        className="rounded border border-red-300 px-3 py-1 text-red-700 disabled:opacity-50 dark:border-red-800 dark:text-red-400"
+                        className="btn-danger-outline rounded border border-red-300 px-3 py-1 disabled:opacity-50 dark:border-red-800"
                       >
                         {t("deleteContentButton")}
                       </button>
