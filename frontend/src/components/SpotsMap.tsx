@@ -11,6 +11,8 @@ import type { NearbySpot } from "@/lib/spotsApi";
 import { CategoryIcon } from "./CategoryIcon";
 import { DirectionsLinks } from "./DirectionsLinks";
 import { collapseAttribution } from "@/lib/mapAttribution";
+import { distanceKm } from "@/lib/distance";
+import { useGeolocationStore } from "@/store/useGeolocationStore";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -60,6 +62,7 @@ export function SpotsMap({
   const t = useTranslations("Spots");
   const tCommon = useTranslations("Common");
   // globalThis.Map: plain `Map` in this file is the react-map-gl component.
+  const userCoords = useGeolocationStore((state) => state.coords);
   const mapRef = useRef<MapRef>(null);
   const markerButtonsRef = useRef(new globalThis.Map<string, HTMLButtonElement>());
 
@@ -194,8 +197,15 @@ export function SpotsMap({
                 <img src={selectedSpot.photoUrl} alt={selectedSpot.name} className="h-full w-full object-cover" />
               </div>
               <div className="mt-0.5 flex items-center justify-between">
-                <span className="text-xs text-zinc-500">{formatDistance(selectedSpot.distanceKm, t)}</span>
-                <Link href={`/spots/${selectedSpot.id}`} className="font-medium underline">
+                {userCoords ? (
+                  <span className="text-xs text-zinc-500">
+                    {formatDistance(
+                      distanceKm(userCoords, { lat: selectedSpot.latitude, lng: selectedSpot.longitude }),
+                      t,
+                    )}
+                  </span>
+                ) : null}
+                <Link href={`/spots/${selectedSpot.id}`} className="ml-auto font-medium underline">
                   {t("viewDetails")}
                 </Link>
               </div>
