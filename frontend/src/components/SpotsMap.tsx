@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Map, Marker, Popup } from "react-map-gl/maplibre";
+import type { MapRef } from "react-map-gl/maplibre";
 import { MapPin, X } from "lucide-react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslations } from "next-intl";
@@ -59,6 +60,7 @@ export function SpotsMap({
   const t = useTranslations("Spots");
   const tCommon = useTranslations("Common");
   // globalThis.Map: plain `Map` in this file is the react-map-gl component.
+  const mapRef = useRef<MapRef>(null);
   const markerButtonsRef = useRef(new globalThis.Map<string, HTMLButtonElement>());
 
   useEffect(() => {
@@ -70,6 +72,19 @@ export function SpotsMap({
       button.parentElement?.removeAttribute("aria-label");
     }
   }, [spots]);
+
+  // Selecting a spot brings it into view: the popup opens above the marker, so the marker is
+  // placed below the middle of the map — otherwise the popup can end up under the search controls
+  // or off the top edge, especially on a phone.
+  const selectedId = selectedSpot?.id;
+  const selectedLongitude = selectedSpot?.longitude;
+  const selectedLatitude = selectedSpot?.latitude;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || selectedId === undefined || selectedLongitude === undefined || selectedLatitude === undefined) return;
+    const offsetY = Math.min(180, map.getContainer().clientHeight * 0.25);
+    map.easeTo({ center: [selectedLongitude, selectedLatitude], offset: [0, offsetY], duration: 400 });
+  }, [selectedId, selectedLongitude, selectedLatitude]);
 
   // Closing from the keyboard (Escape or the × button) puts focus back on the marker that opened
   // the popup, instead of dropping it to the top of the page.
@@ -91,6 +106,7 @@ export function SpotsMap({
   return (
     <div className="absolute inset-0">
       <Map
+        ref={mapRef}
         {...viewState}
         locale={{ "Map.Title": t("mapLabel"), "AttributionControl.ToggleAttribution": t("mapAttributionToggle") }}
         onMove={(evt) => onViewStateChange(evt.viewState)}
