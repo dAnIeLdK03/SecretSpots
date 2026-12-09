@@ -143,8 +143,8 @@ export function updateSpot(id: string, command: UpdateSpotCommand): Promise<Spot
 }
 
 // Doesn't delete the spot — submits a deletion request an admin has to approve.
-export function deleteSpot(id: string): Promise<SpotChangeRequest> {
-  return apiFetch<SpotChangeRequest>(`/spots/${id}`, { method: "DELETE" });
+export function deleteSpot(id: string, reason: string): Promise<SpotChangeRequest> {
+  return apiFetch<SpotChangeRequest>(`/spots/${id}`, { method: "DELETE", body: JSON.stringify({ reason }) });
 }
 
 // The creator's latest change request for the spot; 404 when there has never been one.
@@ -154,6 +154,10 @@ export function getMySpotChangeRequest(spotId: string, signal?: AbortSignal): Pr
 
 export function cancelSpotChangeRequest(spotId: string): Promise<void> {
   return apiFetchVoid(`/spots/${spotId}/change-request`, { method: "DELETE" });
+}
+
+export function dismissSpotChangeRejection(spotId: string): Promise<void> {
+  return apiFetchVoid(`/spots/${spotId}/change-request/rejection`, { method: "DELETE" });
 }
 
 export function getSpot(id: string, signal?: AbortSignal): Promise<SpotResponse> {

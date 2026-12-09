@@ -216,6 +216,12 @@ export default function AdminSpotChangesPage() {
                 {isDeletion ? (
                   <div className="flex flex-col gap-3">
                     <p className="text-sm">{t("deletionDescription")}</p>
+                    {request.requestReason ? (
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs text-dim">{t("requestReasonLabel")}</span>
+                        <p className="text-sm font-medium break-words whitespace-pre-wrap">{request.requestReason}</p>
+                      </div>
+                    ) : null}
                     <PhotoStrip
                       photoUrls={request.currentPhotoUrls}
                       highlight={new Set()}
@@ -292,14 +298,14 @@ export default function AdminSpotChangesPage() {
                         <button
                           onClick={() => setRejectingId(null)}
                           disabled={busy}
-                          className="rounded-lg px-4 py-2 text-dim disabled:opacity-50"
+                          className="btn-quiet rounded-lg px-4 py-2 disabled:opacity-50"
                         >
                           {t("cancelButton")}
                         </button>
                         <button
                           onClick={() => handleReject(request.id)}
                           disabled={busy || rejectionReason.trim().length === 0}
-                          className="rounded-lg bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-600 disabled:opacity-50"
+                          className="btn-danger rounded-lg px-4 py-2 font-medium disabled:opacity-50"
                         >
                           {t("confirmRejectButton")}
                         </button>
@@ -321,7 +327,7 @@ export default function AdminSpotChangesPage() {
                       <button
                         onClick={() => (isDeletion ? setConfirmingDeletion(request) : handleApprove(request))}
                         disabled={busy}
-                        className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2 font-medium text-paper-light shadow-sm transition hover:opacity-90 disabled:opacity-50"
+                        className="btn-solid flex items-center gap-2 rounded-lg px-4 py-2 font-medium shadow-sm disabled:opacity-50"
                       >
                         <Check size={16} />
                         {isDeletion ? t("approveDeletionButton") : t("approveEditButton")}

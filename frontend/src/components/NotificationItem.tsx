@@ -59,7 +59,7 @@ export function NotificationItem({ notification, onNavigate }: NotificationItemP
   return (
     <button
       onClick={handleClick}
-      className={`flex w-full items-start gap-3 px-4 py-3 text-left text-sm ${
+      className={`flex w-full items-start gap-3 px-4 py-3 text-left text-sm hover:underline ${
         notification.isRead ? "text-dim" : "bg-blue-50 font-medium dark:bg-blue-950"
       }`}
     >

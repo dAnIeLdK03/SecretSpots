@@ -246,7 +246,7 @@ function MapPageContent() {
         <button
           onClick={handleUseMyLocation}
           disabled={locating}
-          className="rounded bg-paper-light px-3 py-2 text-left text-sm text-ink shadow disabled:opacity-50"
+          className="btn-surface rounded px-3 py-2 text-left text-sm shadow disabled:opacity-50"
         >
           {locating ? t("locating") : t("useMyLocation")}
         </button>
@@ -255,7 +255,7 @@ function MapPageContent() {
         {showSearchHere ? (
           <button
             onClick={() => void search({ lat: viewState.latitude, lng: viewState.longitude }, radiusKm)}
-            className="rounded bg-ink px-3 py-2 text-left text-sm text-paper-light shadow sm:hidden"
+            className="btn-solid rounded px-3 py-2 text-left text-sm shadow sm:hidden"
           >
             {t("searchThisArea")}
           </button>
@@ -280,7 +280,7 @@ function MapPageContent() {
       {showSearchHere ? (
         <button
           onClick={() => void search({ lat: viewState.latitude, lng: viewState.longitude }, radiusKm)}
-          className="absolute top-4 left-1/2 z-10 hidden -translate-x-1/2 rounded bg-ink px-4 py-2 text-sm text-paper-light shadow sm:block"
+          className="btn-solid absolute top-4 left-1/2 z-10 hidden -translate-x-1/2 rounded px-4 py-2 text-sm shadow sm:block"
         >
           {t("searchThisArea")}
         </button>
@@ -303,13 +303,13 @@ function MapPageContent() {
           <div className="flex gap-2">
             <button
               onClick={() => setPlacingSpot(false)}
-              className="rounded-full bg-paper-light px-4 py-3 text-sm text-ink shadow-lg"
+              className="btn-surface rounded-full px-4 py-3 text-sm shadow-lg"
             >
               {tCommon("cancel")}
             </button>
             <button
               onClick={handlePlaceAtCenter}
-              className="rounded-full bg-trail px-4 py-3 text-sm text-on-trail ring-4 ring-trail/25"
+              className="btn-primary rounded-full px-4 py-3 text-sm ring-4 ring-trail/25"
             >
               {t("placeAtCenter")}
             </button>
@@ -318,7 +318,7 @@ function MapPageContent() {
       ) : (
         <button
           onClick={handleStartPlacing}
-          className="absolute right-6 bottom-12 z-10 rounded-full bg-ink px-4 py-3 text-sm text-paper-light shadow-lg"
+          className="btn-solid absolute right-6 bottom-12 z-10 rounded-full px-4 py-3 text-sm shadow-lg"
         >
           {t("addAtMyLocation")}
         </button>

@@ -29,7 +29,7 @@ export function PhotoSlider({ photos, alt }: PhotoSliderProps) {
             type="button"
             onClick={() => goTo(index - 1)}
             aria-label={t("previousPhoto")}
-            className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-white"
+            className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-white hover:bg-black/70"
           >
             ‹
           </button>
@@ -37,7 +37,7 @@ export function PhotoSlider({ photos, alt }: PhotoSliderProps) {
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label={t("nextPhoto")}
-            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-white"
+            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-white hover:bg-black/70"
           >
             ›
           </button>
@@ -48,7 +48,7 @@ export function PhotoSlider({ photos, alt }: PhotoSliderProps) {
                 type="button"
                 onClick={() => goTo(i)}
                 aria-label={`${t("goToPhoto")} ${i + 1}`}
-                className={`h-2 w-2 rounded-full ${i === index ? "bg-white" : "bg-white/50"}`}
+                className={`h-2 w-2 rounded-full ${i === index ? "bg-white" : "bg-white/50 hover:bg-white/80"}`}
               />
             ))}
           </div>

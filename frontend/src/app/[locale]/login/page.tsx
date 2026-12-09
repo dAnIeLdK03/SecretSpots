@@ -34,7 +34,7 @@ export default function LoginPage() {
       await establishSession(result);
       trackEvent("login");
       clearDraftState("login.email", "login.password", "login.rememberMe");
-      router.push("/account");
+      router.push("/");
     } catch (err) {
       setError(getErrorMessage(err, t("unknownError")));
       setSubmitting(false);
@@ -54,13 +54,13 @@ export default function LoginPage() {
         <div className="flex w-full max-w-sm flex-col gap-3 rounded-md border border-contour p-4">
           <p className="text-sm">{t("continueAs", { name: restoredUser.displayName })}</p>
           <div className="flex gap-2">
-            <Link href="/account" className="rounded bg-trail px-4 py-2 text-sm text-on-trail">
+            <Link href="/" className="btn-primary rounded px-4 py-2 text-sm">
               {t("continueButton")}
             </Link>
             <button
               type="button"
               onClick={handleUseAnother}
-              className="rounded border border-contour px-4 py-2 text-sm"
+              className="btn-secondary rounded border border-contour px-4 py-2 text-sm"
             >
               {t("useAnotherAccount")}
             </button>
@@ -98,11 +98,7 @@ export default function LoginPage() {
           </Link>
         </div>
         {error ? <ErrorMessage>{error}</ErrorMessage> : null}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded bg-trail px-4 py-2 text-on-trail disabled:opacity-50"
-        >
+        <button type="submit" disabled={submitting} className="btn-primary rounded px-4 py-2 disabled:opacity-50">
           {submitting ? t("loginSubmitting") : t("loginButton")}
         </button>
       </form>

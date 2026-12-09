@@ -312,6 +312,12 @@
   <data name="Spots.NoChanges" xml:space="preserve">
     <value>Нищо не е променено — редактирайте поне едно поле, преди да изпратите.</value>
   </data>
+  <data name="Spots.DeletionReasonRequired" xml:space="preserve">
+    <value>Обясни защо искаш мястото да бъде изтрито.</value>
+  </data>
+  <data name="Spots.DeletionReasonTooLong" xml:space="preserve">
+    <value>Причината за изтриването трябва да е най-много {0} символа.</value>
+  </data>
   <data name="Spots.ChangeRequestNotFound" xml:space="preserve">
     <value>Няма заявка за промяна на това място.</value>
   </data>
@@ -371,6 +377,9 @@
   </data>
   <data name="Assistant.Unavailable" xml:space="preserve">
     <value>Асистентът не успя да отговори. Опитай отново след малко.</value>
+  </data>
+  <data name="Assistant.Exhausted" xml:space="preserve">
+    <value>Асистентът достигна лимита си за момента. Опитай отново по-късно.</value>
   </data>
   <data name="Assistant.NoAnswer" xml:space="preserve">
     <value>Асистентът не намери отговор. Опитай да зададеш въпроса по-конкретно.</value>

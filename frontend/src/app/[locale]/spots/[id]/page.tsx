@@ -5,7 +5,13 @@ import { useParams } from "next/navigation";
 import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { Clock, MapPin, Navigation, Tag } from "lucide-react";
 import { DirectionsLinks } from "@/components/DirectionsLinks";
-import { cancelSpotChangeRequest, deleteSpot, getMySpotChangeRequest, getSpot } from "@/lib/spotsApi";
+import {
+  cancelSpotChangeRequest,
+  deleteSpot,
+  dismissSpotChangeRejection,
+  getMySpotChangeRequest,
+  getSpot,
+} from "@/lib/spotsApi";
 import type { SpotChangeRequest, SpotResponse } from "@/lib/spotsApi";
 import { ApiError, getErrorMessage } from "@/lib/apiClient";
 import { formatRelativeTime } from "@/lib/relativeTime";
@@ -26,7 +32,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { trackEvent } from "@/lib/analytics";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { StatusMessage } from "@/components/StatusMessage";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { DeletionRequestModal } from "@/components/DeletionRequestModal";
 import { useToast } from "@/hooks/useToast";
 import { AdminSpotCheckInPhotos } from "@/components/AdminSpotCheckInPhotos";
 import { UserRole } from "@/lib/userRole";
@@ -123,12 +129,12 @@ function SpotDetailContent({ id }: { id: string }) {
   const { spot } = state;
   const isOwner = authStatus === "authenticated" && user?.id === spot.createdByUserId;
 
-  async function handleDeleteConfirmed() {
+  async function handleDeleteConfirmed(reason: string) {
     setConfirmingDelete(false);
     setDeleting(true);
     setError(null);
     try {
-      setChangeRequest(await deleteSpot(spot.id));
+      setChangeRequest(await deleteSpot(spot.id, reason));
       showToast(t("toastDeletionRequested"));
       trackEvent("spot_deletion_requested", { spotId: spot.id });
     } catch (err) {
@@ -149,6 +155,16 @@ function SpotDetailContent({ id }: { id: string }) {
       setError(getErrorMessage(err, t("unknownError")));
     } finally {
       setCancellingRequest(false);
+    }
+  }
+
+  async function handleDismissRejection() {
+    setError(null);
+    try {
+      await dismissSpotChangeRejection(spot.id);
+      setChangeRequest(null);
+    } catch (err) {
+      setError(getErrorMessage(err, t("unknownError")));
     }
   }
 
@@ -212,7 +228,7 @@ function SpotDetailContent({ id }: { id: string }) {
               <button
                 onClick={handleCancelChangeRequest}
                 disabled={cancellingRequest}
-                className="text-sm underline disabled:opacity-50"
+                className="btn-quiet rounded px-3 py-1 text-sm disabled:opacity-50"
               >
                 {t("cancelChangeRequestButton")}
               </button>
@@ -228,6 +244,12 @@ function SpotDetailContent({ id }: { id: string }) {
                   {t("rejectionReasonLabel")}: {changeRequest.rejectionReason}
                 </p>
               ) : null}
+              <button
+                onClick={handleDismissRejection}
+                className="btn-danger-outline mt-2 rounded border border-red-300 px-3 py-1 dark:border-red-800"
+              >
+                {t("dismissRejectionButton")}
+              </button>
             </div>
           ) : null}
           <h1 className="text-2xl font-semibold">{spot.name}</h1>
@@ -288,7 +310,7 @@ function SpotDetailContent({ id }: { id: string }) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {!isOwner && (
-                <button onClick={handleCheckInClick} className="rounded bg-trail px-4 py-2 text-sm text-on-trail">
+                <button onClick={handleCheckInClick} className="btn-primary rounded px-4 py-2 text-sm">
                   {tCheckIns("checkInButton")}
                 </button>
               )}
@@ -296,7 +318,7 @@ function SpotDetailContent({ id }: { id: string }) {
               {!isOwner && (
                 <button
                   onClick={handleReportClick}
-                  className="rounded border border-contour px-4 py-2 text-sm text-dim"
+                  className="btn-secondary rounded border border-contour px-4 py-2 text-sm text-dim"
                 >
                   {t("reportButton")}
                 </button>
@@ -306,14 +328,14 @@ function SpotDetailContent({ id }: { id: string }) {
                 <div className="ml-auto flex items-center gap-2">
                   <button
                     onClick={() => setShowEditModal(true)}
-                    className="rounded border border-contour px-4 py-2 text-sm"
+                    className="btn-secondary rounded border border-contour px-4 py-2 text-sm"
                   >
                     {t("editButton")}
                   </button>
                   <button
                     onClick={() => setConfirmingDelete(true)}
                     disabled={deleting || pendingRequest?.type === "Deletion"}
-                    className="rounded border border-red-300 px-4 py-2 text-sm text-red-700 disabled:opacity-50 dark:border-red-800 dark:text-red-400"
+                    className="btn-danger-outline rounded border border-red-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-red-800"
                   >
                     {t("deleteButton")}
                   </button>
@@ -362,13 +384,7 @@ function SpotDetailContent({ id }: { id: string }) {
 
       {showCheckInModal ? <CheckInModal spotId={spot.id} onClose={() => setShowCheckInModal(false)} /> : null}
       {confirmingDelete ? (
-        <ConfirmDialog
-          title={t("deleteButton")}
-          message={t("deleteConfirm")}
-          confirmLabel={t("deleteButton")}
-          onConfirm={handleDeleteConfirmed}
-          onCancel={() => setConfirmingDelete(false)}
-        />
+        <DeletionRequestModal onConfirm={handleDeleteConfirmed} onClose={() => setConfirmingDelete(false)} />
       ) : null}
       {showReportModal ? <ReportModal onClose={() => setShowReportModal(false)} onSubmit={handleReportSubmit} /> : null}
       {showEditModal ? (

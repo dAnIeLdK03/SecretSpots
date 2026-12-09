@@ -12,6 +12,10 @@ public static class RefreshTokenCookie
     // on a different port too, as long as both share the same host.
     public const string SessionMarkerName = "secretspots_has_session";
 
+    // Behind the production proxy the API is reached at /api/auth/... (PathBase "/api"), and the
+    // browser only sends the cookie to paths under the one it was set for.
+    private static string AuthPath(HttpResponse response) => $"{response.HttpContext.Request.PathBase}/auth";
+
     public static void Append(HttpResponse response, string token, DateTimeOffset? expires)
     {
         response.Cookies.Append(Name, token, new CookieOptions
@@ -19,7 +23,7 @@ public static class RefreshTokenCookie
             HttpOnly = true,
             Secure = true,
             SameSite = SameSiteMode.None,
-            Path = "/auth",
+            Path = AuthPath(response),
             Expires = expires,
         });
         response.Cookies.Append(SessionMarkerName, "1", new CookieOptions
@@ -41,7 +45,7 @@ public static class RefreshTokenCookie
             HttpOnly = true,
             Secure = true,
             SameSite = SameSiteMode.None,
-            Path = "/auth",
+            Path = AuthPath(response),
             Expires = DateTimeOffset.UnixEpoch,
         });
         response.Cookies.Append(SessionMarkerName, string.Empty, new CookieOptions

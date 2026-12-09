@@ -17,6 +17,9 @@ public class SpotChangeRequest : IHasCreatedAt
     public SpotCategory? ProposedCategory { get; set; }
     public List<string>? ProposedPhotoUrls { get; set; }
 
+    // Only set for Type == Deletion — why the creator wants the spot gone.
+    public string? RequestReason { get; set; }
+
     public string? RejectionReason { get; set; }
     public Guid? ReviewedByUserId { get; set; }
     public DateTimeOffset? ReviewedAt { get; set; }

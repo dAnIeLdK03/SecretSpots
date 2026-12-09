@@ -43,10 +43,14 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
         </p>
         {children ? <div className="mt-4">{children}</div> : null}
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="rounded border border-contour px-4 py-2 text-sm">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="btn-secondary rounded border border-contour px-4 py-2 text-sm"
+          >
             {t("cancel")}
           </button>
-          <button type="button" onClick={onConfirm} className="rounded bg-red-700 px-4 py-2 text-sm text-white">
+          <button type="button" onClick={onConfirm} className="btn-danger rounded px-4 py-2 text-sm">
             {confirmLabel}
           </button>
         </div>
