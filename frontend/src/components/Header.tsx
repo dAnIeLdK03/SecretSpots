@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -13,6 +14,7 @@ export function Header() {
   const tHome = useTranslations("Home");
   const tAuth = useTranslations("Auth");
   const pathname = usePathname();
+  const router = useRouter();
   const status = useAuthStore((state) => state.status);
   const user = useAuthStore((state) => state.user);
 
@@ -36,6 +38,13 @@ export function Header() {
     setIsMenuOpen(false);
   }
 
+  // An installed PWA has no browser back button; with no history (a deep link opened directly)
+  // fall back to the landing page instead of doing nothing.
+  function goBack() {
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }
+
   const navItems = [
     { href: "/", label: tHome("exploreNav") },
     { href: "/map", label: tHome("mapNav") },
@@ -57,9 +66,19 @@ export function Header() {
 
   return (
     <header className="flex items-center justify-between border-b border-contour px-6 py-4">
-      <Link href="/" className="text-lg font-semibold">
-        {t("appName")}
-      </Link>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label={t("backLabel")}
+          className="-ml-2 rounded-full p-2 text-dim hover:bg-black/5 sm:hidden dark:hover:bg-white/5"
+        >
+          <ChevronLeft size={22} aria-hidden="true" />
+        </button>
+        <Link href="/" className="text-lg font-semibold">
+          {t("appName")}
+        </Link>
+      </div>
 
       <nav className="hidden items-center gap-6 text-sm sm:flex">
         {navItems.map(({ href, label }) => (

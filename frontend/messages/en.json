@@ -29,6 +29,7 @@
   "Layout": {
     "appName": "SecretSpots",
     "menuLabel": "Menu",
+    "backLabel": "Back",
     "languageLabel": "Language",
     "settingsLabel": "Settings",
     "adminSpotsLabel": "Spot moderation",
