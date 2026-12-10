@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useLayoutEffect, useState, type RefObject } from "react";
+import { forwardRef, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useNotificationsStore } from "@/store/useNotificationsStore";
@@ -45,8 +45,8 @@ export const NotificationDropdown = forwardRef<HTMLDivElement, NotificationDropd
   return createPortal(
     <div
       ref={ref}
-      className="fixed z-50 max-h-96 w-80 overflow-y-auto rounded-md border border-contour bg-paper-light shadow-lg"
-      style={{ top: position.top, right: position.right }}
+      className="fixed right-4 left-4 z-50 max-h-96 overflow-y-auto rounded-md border border-contour bg-paper-light shadow-lg sm:right-(--dropdown-right) sm:left-auto sm:w-80"
+      style={{ top: position.top, "--dropdown-right": `${position.right}px` } as CSSProperties}
     >
       <div className="flex items-center justify-between border-b border-contour px-4 py-2">
         <span className="text-sm font-semibold">{t("title")}</span>

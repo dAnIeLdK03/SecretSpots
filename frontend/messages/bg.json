@@ -103,7 +103,7 @@
   "Spots": {
     "category": {
       "Nature": "Природа",
-      "Viewpoint": "Гледна точка",
+      "Viewpoint": "Панорамна гледка",
       "Cafe": "Кафене",
       "Abandoned": "Изоставено място",
       "Waterfall": "Водопад",
@@ -257,6 +257,7 @@
   },
   "Ratings": {
     "summary": "{average} · {count} оценки",
+    "cardLabel": "Оценка {average} от 5 от {count, plural, one {# човек} other {# души}}",
     "noRatingsYet": "Все още няма оценки",
     "rateWithStars": "Оцени с {count} звезди",
     "yourRating": "Твоята оценка: {value}/5",

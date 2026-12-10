@@ -169,7 +169,7 @@ export default function LandingPage() {
         ) : null}
       </div>
 
-      <div className="bg-ink px-6 py-10 text-paper">
+      <div className="bg-ink px-6 py-10 text-paper sm:pr-24">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
             <h3 className="text-lg font-semibold">{t("ctaTitle")}</h3>

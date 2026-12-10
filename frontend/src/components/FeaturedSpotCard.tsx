@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Star } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatRelativeTime } from "@/lib/relativeTime";
@@ -16,6 +17,8 @@ interface FeaturedSpotCardProps {
     category: SpotCategory;
     photoUrl: string;
     createdAt: string;
+    averageRating?: number;
+    ratingsCount?: number;
     distanceKm?: number;
     rejectionReason?: string | null;
     scheduledDeletionAt?: string | null;
@@ -26,6 +29,7 @@ interface FeaturedSpotCardProps {
 
 export function FeaturedSpotCard({ spot, moderationStatus }: FeaturedSpotCardProps) {
   const t = useTranslations("Spots");
+  const tRatings = useTranslations("Ratings");
   const locale = useLocale();
   const format = useFormatter();
   const [imageFailed, setImageFailed] = useState(false);
@@ -55,6 +59,20 @@ export function FeaturedSpotCard({ spot, moderationStatus }: FeaturedSpotCardPro
       <div className="flex flex-1 flex-col gap-1 p-4 text-ink">
         <h3 className="font-semibold break-words">{spot.name}</h3>
         <p className="text-xs text-dim">{formatRelativeTime(spot.createdAt, locale)}</p>
+        {spot.ratingsCount ? (
+          <p
+            className="flex items-center gap-1 text-xs text-dim"
+            aria-label={tRatings("cardLabel", {
+              average: (spot.averageRating ?? 0).toFixed(1),
+              count: spot.ratingsCount,
+            })}
+          >
+            <Star size={12} className="text-gold" fill="var(--fieldmap-gold)" aria-hidden="true" />
+            <span aria-hidden="true">
+              {(spot.averageRating ?? 0).toFixed(1)} ({spot.ratingsCount})
+            </span>
+          </p>
+        ) : null}
         <p className="mt-1 line-clamp-2 flex-1 text-sm break-words text-dim">{spot.description}</p>
         {moderationStatus === "Rejected" ? (
           <div className="mt-2 flex flex-col gap-1 text-xs text-red-700 dark:text-red-400">
