@@ -38,6 +38,16 @@ public class R2PhotoStorage : IPhotoStorage, IDisposable
             InputStream = content,
             ContentType = contentType,
         };
+
+        // R2 doesn't implement the streaming signature the AWS SDK uses by default, so uploads fail
+        // without these two. Not for the local MinIO override: it runs over plain HTTP, where the
+        // SDK refuses to leave the payload unsigned.
+        if (_options.ServiceUrlOverride is null)
+        {
+            request.DisablePayloadSigning = true;
+            request.DisableDefaultChecksumValidation = true;
+        }
+
         request.Headers.CacheControl = PhotoCacheControl;
 
         await _client.PutObjectAsync(request, cancellationToken);
