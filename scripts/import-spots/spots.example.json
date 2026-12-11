@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Име на мястото",
+    "description": "Кратко описание: какво се вижда и как се стига.",
+    "category": "Waterfall",
+    "latitude": 42.1234,
+    "longitude": 24.5678,
+    "photos": ["photos/waterfall.jpg"]
+  },
+  {
+    "name": "Второ място",
+    "description": "Още едно описание.",
+    "category": "Viewpoint",
+    "latitude": 42.6977,
+    "longitude": 23.3219,
+    "photos": ["photos/view-1.jpg", "photos/view-2.jpg"]
+  }
+]
