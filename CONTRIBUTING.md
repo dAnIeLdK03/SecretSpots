@@ -36,7 +36,6 @@ dotnet user-secrets set "Jwt:Secret" "<произволен base64 низ, по�
 dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=secretspots;Username=secretspots;Password=secretspots_local_dev"
 dotnet user-secrets set "R2:AccessKeyId" "<от Cloudflare R2 API token>"
 dotnet user-secrets set "R2:SecretAccessKey" "<от Cloudflare R2 API token>"
-dotnet user-secrets set "Resend:ApiKey" "<от Resend API Keys страницата>"
 ```
 
 ### Настройка на Cloudflare R2 bucket (еднократно, за Photos slice-а)
@@ -47,11 +46,14 @@ dotnet user-secrets set "Resend:ApiKey" "<от Resend API Keys страница�
 4. Account ID се вижда в R2 overview страницата на dashboard-а.
 5. `AccountId`, `BucketName`, `PublicBaseUrl` (не са тайни) отиват в `appsettings.Development.json` под `"R2"` секцията.
 
-### Настройка на Resend (еднократно, за password reset имейлите)
+### Имейли (Brevo)
 
-1. Resend акаунт (безплатен tier, 3000 имейла/месец) → **API Keys** → create key → копира се в командата по-горе.
-2. Без верифициран собствен domain, `Resend:FromEmail` трябва да е `onboarding@resend.dev` (Resend-овия sandbox sender) — вече е зададен в `appsettings.Development.json`.
-3. Без валиден `Resend:ApiKey`, заявка за password reset на регистриран имейл ще върне 500 (самата заявка все пак се записва в базата — вижте логовете за детайли).
+Локално (Development) имейлите не се пращат — остават в паметта и се четат през `/internal/test/emails`, така че ключ не е нужен. В production пращането минава през [Brevo](https://www.brevo.com) (безплатен план, 300 имейла/ден):
+
+1. Brevo акаунт → **Senders, Domains & Dedicated IPs** → **Senders** → добавя се адресът, от който да се пращат писмата, и се потвърждава с кода, пратен на него.
+2. **SMTP & API** → **API Keys** → ключ (API ключ, не SMTP).
+3. В хостинга се задават `Brevo__ApiKey` и `Brevo__FromEmail` (потвърденият адрес).
+4. Без собствен домейн Brevo подменя подателя с негов адрес, затова писмата може да попадат в спам.
 
 **Тестовия проект** — през environment variable (тестовете хващат реален Postgres, не InMemory — виж `TestDbContextFactory.cs`):
 ```bash

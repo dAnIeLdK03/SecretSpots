@@ -91,7 +91,7 @@ test("forgot password lets a user set a new password and log in with it", async 
   await expect(page.getByText("Ако имейлът съществува в системата")).toBeVisible();
 
   // InMemoryEmailTransport (Development-only, see Program.cs) captured the email instead of
-  // calling the real Resend API — read it back to pull out the reset link's token. Emails go out
+  // calling the real Brevo API — read it back to pull out the reset link's token. Emails go out
   // from a background queue, so it may land a moment after the request returned: poll for it.
   let htmlBody = "";
   await expect

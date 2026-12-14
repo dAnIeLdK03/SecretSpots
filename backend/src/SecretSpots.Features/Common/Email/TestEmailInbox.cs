@@ -12,7 +12,7 @@ public interface ITestEmailInbox
 
 // Development-only stand-in for the real email provider — see InMemoryEmailTransport. Lets e2e
 // tests read back what would have been sent (e.g. a password-reset link) without ever calling
-// Resend, which needs a real API key neither the local dev environment nor CI has configured.
+// Brevo, which needs a real API key neither the local dev environment nor CI has configured.
 public class TestEmailInbox : ITestEmailInbox
 {
     private readonly ConcurrentBag<SentEmail> _emails = [];
