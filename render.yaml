@@ -40,7 +40,10 @@ services:
         sync: false
       - key: R2__SecretAccessKey
         sync: false
-      - key: Resend__ApiKey
+      - key: Brevo__ApiKey
+        sync: false
+      # A sender address verified in Brevo (Senders & IP), e.g. you@gmail.com
+      - key: Brevo__FromEmail
         sync: false
       - key: GoogleAuth__ClientId
         sync: false

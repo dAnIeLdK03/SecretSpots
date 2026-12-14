@@ -156,7 +156,7 @@ builder.Services.AddValidatorsFromAssembly(featuresAssembly);
 builder.Services.AddLocalization();
 
 // Settings without which a feature can't work at all. Outside Development a missing one stops the
-// app at startup; in Development features like Resend or Google login stay optional.
+// app at startup; in Development features like Brevo or Google login stay optional.
 var validateRequiredOptions = !builder.Environment.IsDevelopment();
 builder.Services.AddRequiredOptions<JwtOptions>(builder.Configuration, "Jwt", validateRequiredOptions);
 builder.Services.Configure<CheckInOptions>(builder.Configuration.GetSection("CheckIn"));
@@ -175,7 +175,7 @@ builder.Services.Configure<RateLimitingOptions>(builder.Configuration.GetSection
 builder.Services.AddRequiredOptions<GoogleAuthOptions>(builder.Configuration, "GoogleAuth", validateRequiredOptions);
 builder.Services.AddRequiredOptions<FacebookAuthOptions>(builder.Configuration, "FacebookAuth", validateRequiredOptions);
 builder.Services.AddRequiredOptions<ExternalAuthOptions>(builder.Configuration, "ExternalAuth", validateRequiredOptions);
-builder.Services.AddRequiredOptions<ResendOptions>(builder.Configuration, "Resend", validateRequiredOptions);
+builder.Services.AddRequiredOptions<BrevoOptions>(builder.Configuration, "Brevo", validateRequiredOptions);
 builder.Services.AddRequiredOptions<PasswordResetOptions>(builder.Configuration, "PasswordReset", validateRequiredOptions);
 builder.Services.AddRequiredOptions<EmailVerificationOptions>(builder.Configuration, "EmailVerification", validateRequiredOptions);
 builder.Services.AddRequiredOptions<AdminSecurityOptions>(builder.Configuration, "AdminSecurity", validateRequiredOptions);
@@ -212,7 +212,7 @@ builder.Services.AddSingleton<EmailQueue>();
 builder.Services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<EmailQueue>());
 builder.Services.AddHostedService<EmailDispatchService>();
 
-// In Development (local dev machines and the CI e2e job), no Resend API key is configured
+// In Development (local dev machines and the CI e2e job), no Brevo API key is configured
 // anywhere, so forgot-password would otherwise fail outright. Capturing sent emails in memory
 // instead also lets e2e tests read back a password-reset link via /internal/test/emails below.
 if (builder.Environment.IsDevelopment())
@@ -227,7 +227,7 @@ if (builder.Environment.IsDevelopment())
 }
 else
 {
-    builder.Services.AddHttpClient<IEmailTransport, ResendEmailTransport>();
+    builder.Services.AddHttpClient<IEmailTransport, BrevoEmailTransport>();
 }
 
 // Kestrel's own default MaxRequestBodySize (~28.6MB) is looser than our actual photo size
