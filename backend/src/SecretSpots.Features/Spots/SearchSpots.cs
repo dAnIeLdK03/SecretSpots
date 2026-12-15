@@ -65,6 +65,10 @@ public static class SearchSpots
 
             var words = SplitIntoWords(query.SearchTerm);
 
+            // No search words → nothing to rank by relevance, so ordering and paging are plain SQL
+            // (the landing page's default view) instead of pulling up to MaxCandidatesForRanking
+            // spots into memory just to keep four of them. Id breaks CreatedAt ties so a spot can't
+            // show up on two pages (or none) when several share a timestamp.
             if (words.Length == 0)
             {
                 var total = await baseSpots.CountAsync(cancellationToken);
@@ -79,6 +83,15 @@ public static class SearchSpots
                     pageSpots.Select(SpotSearchResultResponse.From).ToList(), query.Page, query.PageSize, total);
             }
 
+            // Each word's sub-query is a plain, independently-translatable EF Core query (the
+            // same shape as the original single-term version) — OR-ing across words happens
+            // via SQL UNION instead of trying to loop a dynamic word list inside one Where
+            // lambda, which EF Core/Npgsql can't reliably translate for ILIKE/trigram calls.
+            // word_similarity(word, text) — not plain similarity() — finds the best-matching
+            // substring of a long field for a short word, instead of comparing the whole
+            // field as one blob (which dilutes a short word's score in a long description to
+            // near-zero: verified 0.07 with similarity() vs 0.78 with word_similarity() for
+            // the same "Водопади" vs. a waterfall-mentioning description).
             var matched = words
                 .Select(word => baseSpots.Where(s =>
                     EF.Functions.ILike(s.Name, $"%{word}%") ||
