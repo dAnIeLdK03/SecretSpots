@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LandingHero } from "@/components/LandingHero";
 import { FeaturedSpotCard } from "@/components/FeaturedSpotCard";
+import { SpotCardSkeleton } from "@/components/SpotCardSkeleton";
 import { searchSpots, SPOT_CATEGORIES } from "@/lib/spotsApi";
 import type { SpotCategory, SpotSearchResult } from "@/lib/spotsApi";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -23,6 +24,12 @@ export default function LandingPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  // Which request the list currently reflects — "loading" is derived (the latest request hasn't
+  // settled yet) so the effect never has to set state synchronously.
+  const [settled, setSettled] = useState<{ key: string; failed: boolean } | null>(null);
+  const requestKey = `${categoryFilter}|${searchTerm ?? ""}|${reloadKey}`;
+  const loadStatus = settled?.key !== requestKey ? "loading" : settled.failed ? "error" : "ready";
 
   const fetchPage = useCallback(
     (pageNum: number, append: boolean, signal?: AbortSignal) => {
@@ -39,13 +46,16 @@ export default function LandingPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchPage(1, false, controller.signal).catch(() => {
-      if (controller.signal.aborted) return;
-      setItems([]);
-      setTotalCount(0);
-    });
+    fetchPage(1, false, controller.signal)
+      .then(() => setSettled({ key: requestKey, failed: false }))
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setItems([]);
+        setTotalCount(0);
+        setSettled({ key: requestKey, failed: true });
+      });
     return () => controller.abort();
-  }, [fetchPage]);
+  }, [fetchPage, requestKey]);
 
   function handleCategoryChange(category: SpotCategory | "All") {
     setCategoryFilter(category);
@@ -146,8 +156,27 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        {items.length === 0 ? (
-          <p className="mt-8 text-sm text-dim">{isSearching ? t("noSearchResults") : t("noSpotsYet")}</p>
+        {loadStatus === "error" ? (
+          <div className="mt-8 flex flex-col items-start gap-3" role="alert">
+            <p className="text-sm text-dim">{t("loadError")}</p>
+            <button onClick={() => setReloadKey((key) => key + 1)} className="btn-quiet rounded px-4 py-2 text-sm">
+              {t("retryButton")}
+            </button>
+          </div>
+        ) : items.length === 0 ? (
+          loadStatus === "loading" ? (
+            <div
+              className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+              aria-busy="true"
+              aria-label={t("loadingSpots")}
+            >
+              {Array.from({ length: PAGE_SIZE }, (_, index) => (
+                <SpotCardSkeleton key={index} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-8 text-sm text-dim">{isSearching ? t("noSearchResults") : t("noSpotsYet")}</p>
+          )
         ) : (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((spot) => (
