@@ -18,7 +18,8 @@ test("register, log in, create a spot, check in, and see it in the check-in hist
   await page.goto("/bg/register");
   await page.getByLabel("Име за показване").fill("E2E Explorer");
   await page.getByLabel("Имейл").fill(email);
-  await page.getByLabel("Парола").fill(password);
+  await page.getByLabel("Парола", { exact: true }).fill(password);
+  await page.getByLabel("Потвърди паролата").fill(password);
   await page.getByRole("button", { name: "Регистрация" }).click();
   await expect(page.getByRole("heading", { name: "Моят акаунт" })).toBeVisible();
 
