@@ -42,7 +42,8 @@ test("refresh rotates the httpOnly cookie and revokes the previous token", async
   await page.goto("/bg/register");
   await page.getByLabel("Име за показване").fill("E2E Refresh");
   await page.getByLabel("Имейл").fill(email);
-  await page.getByLabel("Парола").fill(password);
+  await page.getByLabel("Парола", { exact: true }).fill(password);
+  await page.getByLabel("Потвърди паролата").fill(password);
   await page.getByRole("button", { name: "Регистрация" }).click();
   await expect(page.getByRole("heading", { name: "Моят акаунт" })).toBeVisible();
 
@@ -78,7 +79,8 @@ test("forgot password lets a user set a new password and log in with it", async 
   await page.goto("/bg/register");
   await page.getByLabel("Име за показване").fill("E2E Reset");
   await page.getByLabel("Имейл").fill(email);
-  await page.getByLabel("Парола").fill(oldPassword);
+  await page.getByLabel("Парола", { exact: true }).fill(oldPassword);
+  await page.getByLabel("Потвърди паролата").fill(oldPassword);
   await page.getByRole("button", { name: "Регистрация" }).click();
   await expect(page.getByRole("heading", { name: "Моят акаунт" })).toBeVisible();
 

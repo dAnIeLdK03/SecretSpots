@@ -18,12 +18,20 @@ export default function RegisterPage() {
   const [email, setEmail] = useDraftState("register.email", "");
   const [password, setPassword] = useDraftState("register.password", "");
   const [displayName, setDisplayName] = useDraftState("register.displayName", "");
+  // Not a draft like the fields above: a second copy of the password isn't worth keeping in storage.
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    if (password !== confirmPassword) {
+      setError(t("passwordsDoNotMatch"));
+      return;
+    }
+
     setSubmitting(true);
     try {
       const result = await register(email, password, displayName);
@@ -69,6 +77,17 @@ export default function RegisterPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className="rounded border border-contour bg-paper-light px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-dim">{t("confirmPasswordLabel")}</span>
+          <input
+            type="password"
+            required
+            minLength={8}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             className="rounded border border-contour bg-paper-light px-3 py-2"
           />
         </label>
