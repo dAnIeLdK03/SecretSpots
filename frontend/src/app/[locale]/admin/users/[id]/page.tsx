@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError, getErrorMessage } from "@/lib/apiClient";
-import { getAdminUser } from "@/lib/adminApi";
+import { deleteAdminUser, getAdminUser } from "@/lib/adminApi";
 import type { AdminUserActivity, AdminUserDetails } from "@/lib/adminApi";
 import { UserRole } from "@/lib/userRole";
 import { AdminUserSpotsCarousel } from "@/components/AdminUserSpotsCarousel";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { StatusMessage } from "@/components/StatusMessage";
+import { useToast } from "@/hooks/useToast";
 
 type LoadState =
   | { status: "loading" }
@@ -41,7 +43,12 @@ function AdminUserDetailsContent({ id }: { id: string }) {
   const t = useTranslations("AdminUserDetails");
   const tUsers = useTranslations("AdminUsers");
   const format = useFormatter();
+  const showToast = useToast();
+  const router = useRouter();
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -59,6 +66,20 @@ function AdminUserDetailsContent({ id }: { id: string }) {
 
     return () => controller.abort();
   }, [id, t]);
+
+  async function handleDelete() {
+    setConfirmingDelete(false);
+    setDeleteError(null);
+    setDeleting(true);
+    try {
+      await deleteAdminUser(id);
+      showToast(t("toastDeleted"));
+      router.push("/admin/users");
+    } catch (err) {
+      setDeleteError(getErrorMessage(err, t("deleteError")));
+      setDeleting(false);
+    }
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-8">
@@ -117,6 +138,29 @@ function AdminUserDetailsContent({ id }: { id: string }) {
           </section>
 
           <AdminUserSpotsCarousel userId={state.user.id} />
+
+          {state.user.role !== UserRole.Admin ? (
+            <section className="flex flex-col gap-2 rounded-2xl border border-red-700/40 bg-card p-4">
+              {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
+              <button
+                onClick={() => setConfirmingDelete(true)}
+                disabled={deleting}
+                className="btn-danger w-fit rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
+              >
+                {t("deleteButton")}
+              </button>
+            </section>
+          ) : null}
+
+          {confirmingDelete ? (
+            <ConfirmDialog
+              title={t("deleteConfirmTitle")}
+              message={t("deleteConfirmMessage", { name: state.user.displayName })}
+              confirmLabel={t("deleteButton")}
+              onConfirm={handleDelete}
+              onCancel={() => setConfirmingDelete(false)}
+            />
+          ) : null}
         </>
       )}
     </div>

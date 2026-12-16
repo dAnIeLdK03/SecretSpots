@@ -276,6 +276,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret)),
             ClockSkew = TimeSpan.Zero,
         };
+
+        // A deleted account's access token stays cryptographically valid until it expires — without
+        // this it could keep acting (and, with no DB-level foreign keys, create orphaned rows) for up
+        // to Jwt:AccessTokenMinutes after the account is gone.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var subClaim = context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub);
+                if (subClaim is null || !Guid.TryParse(subClaim.Value, out var userId))
+                {
+                    context.Fail(StartupMessages.UserNoLongerExists);
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<IAppDbContext>();
+                if (!await db.Users.AnyAsync(u => u.Id == userId, context.HttpContext.RequestAborted))
+                {
+                    context.Fail(StartupMessages.UserNoLongerExists);
+                }
+            },
+        };
     });
 
 builder.Services.AddAuthorization(options =>

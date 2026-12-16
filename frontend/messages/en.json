@@ -322,7 +322,12 @@
     "spotsHeading": "Spots",
     "spotsEmpty": "This user hasn't added any spots.",
     "previousSpots": "Previous spots",
-    "nextSpots": "Next spots"
+    "nextSpots": "Next spots",
+    "deleteButton": "Delete account",
+    "deleteConfirmTitle": "Delete account",
+    "deleteConfirmMessage": "{name}'s account and everything they created (spots, photos, comments, ratings, check-ins) will be permanently deleted. This can't be undone.",
+    "deleteError": "The account wasn't deleted. Please try again.",
+    "toastDeleted": "Account deleted."
   },
   "AdminReports": {
     "title": "Report queue",
