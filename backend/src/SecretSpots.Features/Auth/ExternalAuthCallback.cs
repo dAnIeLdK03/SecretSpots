@@ -112,6 +112,25 @@ public static class ExternalAuthCallback
                 user = await db.Users.SingleOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
             }
 
+            // An unverified local account may have been registered by someone who doesn't own the
+            // address. The provider just proved ownership, so the owner takes it over: the password
+            // whoever registered it chose is cleared and their sessions are revoked.
+            if (user is { IsEmailVerified: false })
+            {
+                user.IsEmailVerified = true;
+                user.PasswordHash = null;
+
+                var activeRefreshTokens = await db.RefreshTokens
+                    .Where(t => t.UserId == user.Id && t.RevokedAt == null)
+                    .ToListAsync(cancellationToken);
+                foreach (var refreshToken in activeRefreshTokens)
+                {
+                    refreshToken.RevokedAt = timeProvider.GetUtcNow();
+                }
+
+                logger.LogInformation(AuthLogMessages.ExternalAuthClaimedUnverifiedAccount, user.Id, provider);
+            }
+
             if (user is null)
             {
                 user = new User

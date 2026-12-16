@@ -14,6 +14,7 @@ internal static class AuthLogMessages
     public const string ExternalAuthInvalidState = "External auth callback for {Provider} had an invalid or expired state.";
     public const string ExternalAuthProviderExchangeFailed = "External auth code exchange with {Provider} failed.";
     public const string ExternalAuthCompleted = "User {UserId} completed external auth with {Provider}.";
+    public const string ExternalAuthClaimedUnverifiedAccount = "Unverified account {UserId} claimed via {Provider}: password cleared and sessions revoked.";
     public const string PasswordResetRequested = "User {UserId} requested a password reset.";
     public const string PasswordResetRequestedForUnknownEmail =
         "Password reset requested for an email with no password-based account: {Email}.";
