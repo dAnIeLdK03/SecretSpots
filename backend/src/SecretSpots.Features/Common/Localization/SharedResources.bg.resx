@@ -291,6 +291,9 @@
   <data name="Admin.CannotChangeOwnRole" xml:space="preserve">
     <value>Не можеш да смениш собствената си роля.</value>
   </data>
+  <data name="Admin.CannotDeleteAdmin" xml:space="preserve">
+    <value>Администраторски акаунт не може да бъде изтрит. Първо смени ролята му на потребител.</value>
+  </data>
   <data name="Admin.RolePromotedToAdminEmailSubject" xml:space="preserve">
     <value>Известие за сигурност: потребител е промотиран до Admin в SecretSpots</value>
   </data>

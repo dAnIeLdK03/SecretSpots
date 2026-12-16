@@ -291,6 +291,9 @@
   <data name="Admin.CannotChangeOwnRole" xml:space="preserve">
     <value>You can't change your own role.</value>
   </data>
+  <data name="Admin.CannotDeleteAdmin" xml:space="preserve">
+    <value>Admin accounts can't be deleted. Change the role to user first.</value>
+  </data>
   <data name="Admin.RolePromotedToAdminEmailSubject" xml:space="preserve">
     <value>Security alert: a user was promoted to Admin on SecretSpots</value>
   </data>

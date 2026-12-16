@@ -90,6 +90,10 @@ export function getAdminUser(id: string, signal?: AbortSignal): Promise<AdminUse
   return apiFetch<AdminUserDetails>(`/admin/users/${id}`, { signal });
 }
 
+export function deleteAdminUser(id: string): Promise<void> {
+  return apiFetchVoid(`/admin/users/${id}`, { method: "DELETE" });
+}
+
 export interface AdminSpot extends SpotSearchResult {
   createdByDisplayName: string;
 }
