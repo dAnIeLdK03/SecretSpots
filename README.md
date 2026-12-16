@@ -15,8 +15,8 @@ Rewards/Businesses (оферти, промотирани обяви) и Chat/Not
 ## Технологичен стек
 
 **Backend**
-- ASP.NET Core 8, Minimal APIs, C# 12
-- EF Core 8 + Npgsql, PostgreSQL 16 + PostGIS (NetTopologySuite за геометрия)
+- ASP.NET Core 10, Minimal APIs, C# 14
+- EF Core 10 + Npgsql, PostgreSQL 16 + PostGIS (NetTopologySuite за геометрия)
 - Собствен минимален mediator (виж `SecretSpots.Features/Common/Mediator`) — **не** MediatR, за да няма зависимост от библиотека с несигурно лицензионно бъдеще
 - FluentValidation, включена в mediator pipeline-а
 - Ръчни `ToDto()` мапъри — **не** AutoMapper, същата причина
@@ -49,7 +49,7 @@ backend/
 
 ## Стартиране локално
 
-Изисквания: .NET 8 SDK, Docker + Docker Compose.
+Изисквания: .NET 10 SDK, Docker + Docker Compose.
 
 ```bash
 # 1. Вдигни PostgreSQL + PostGIS

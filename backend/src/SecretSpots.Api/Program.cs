@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Npgsql;
 using Sentry.AspNetCore;
 using OpenTelemetry.Metrics;
@@ -121,15 +121,9 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Enter a valid JWT access token.",
     });
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" },
-            },
-            Array.Empty<string>()
-        },
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
     });
 });
 
@@ -411,7 +405,7 @@ if (app.Environment.IsDevelopment())
 // one) shows up with the proxy's IP, not the caller's — collapsing the per-IP rate limits
 // (global, auth, photos) into one bucket shared by every user of the app.
 //
-// KnownNetworks/KnownProxies are cleared because PaaS platforms like Render/Koyeb don't expose
+// KnownIPNetworks/KnownProxies are cleared because PaaS platforms like Render/Koyeb don't expose
 // a fixed, enumerable proxy IP to allowlist — their edge is the only way traffic reaches this
 // app, so trusting X-Forwarded-For unconditionally is safe here. It would NOT be safe if this
 // app were ever also directly internet-reachable, bypassing that edge — a client could spoof
@@ -420,7 +414,7 @@ var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
 };
-forwardedHeadersOptions.KnownNetworks.Clear();
+forwardedHeadersOptions.KnownIPNetworks.Clear();
 forwardedHeadersOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedHeadersOptions);
 app.UseTrustedProxyClientIp(builder.Configuration["ReverseProxy:SharedSecret"]);
