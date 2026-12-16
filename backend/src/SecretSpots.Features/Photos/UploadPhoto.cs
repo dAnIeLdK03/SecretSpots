@@ -10,6 +10,9 @@ using SecretSpots.Features.Common.Results;
 using SecretSpots.Features.Common.Security;
 using SecretSpots.Features.Common.Storage;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 
@@ -43,6 +46,17 @@ public static class UploadPhoto
         ILogger<Handler> logger)
         : IRequestHandler<Command, Result<UploadPhotoResponse>>
     {
+        // Only the formats phones/browsers actually upload. ImageSharp's default configuration also
+        // decodes TIFF, BMP, GIF, etc., and its TIFF decoder has known memory-safety bugs that are
+        // only fixed in license-key-gated versions — anything else is rejected as an invalid image.
+        private static readonly DecoderOptions UploadDecoderOptions = new()
+        {
+            Configuration = new Configuration(
+                new JpegConfigurationModule(),
+                new PngConfigurationModule(),
+                new WebpConfigurationModule()),
+        };
+
         public async Task<Result<UploadPhotoResponse>> Handle(Command command, CancellationToken cancellationToken)
         {
             Image image;
@@ -53,7 +67,7 @@ public static class UploadPhoto
                 // Identify reads only the header, not the full pixel grid, so a small-but-crafted
                 // file (e.g. a PNG claiming a huge width/height) can be dimension-checked before
                 // the memory-heavy full decode below ever runs.
-                var info = await Image.IdentifyAsync(uploadStream, cancellationToken);
+                var info = await Image.IdentifyAsync(UploadDecoderOptions, uploadStream, cancellationToken);
                 if (info is null)
                 {
                     return Result<UploadPhotoResponse>.Failure(Error.BadRequest(PhotoMessageKeys.InvalidImage, localizer));
@@ -65,7 +79,7 @@ public static class UploadPhoto
                 }
 
                 uploadStream.Position = 0;
-                image = await Image.LoadAsync(uploadStream, cancellationToken);
+                image = await Image.LoadAsync(UploadDecoderOptions, uploadStream, cancellationToken);
             }
             catch (ImageFormatException)
             {

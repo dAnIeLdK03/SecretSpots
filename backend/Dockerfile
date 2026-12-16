@@ -1,10 +1,10 @@
 # The API's production image (Render builds it from this file, see render.yaml). Built with the
-# .NET 10 SDK like local development (LangVersion=latest), run on the .NET 8 runtime it targets.
+# .NET 10 SDK and run on the .NET 10 runtime it targets.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Project files first, so the restore layer is reused until a dependency changes.
-COPY Directory.Build.props Directory.Packages.props nuget.config ./
+COPY Directory.Build.props Directory.Packages.props BannedSymbols.txt nuget.config ./
 COPY src/SecretSpots.Domain/SecretSpots.Domain.csproj src/SecretSpots.Domain/
 COPY src/SecretSpots.Features/SecretSpots.Features.csproj src/SecretSpots.Features/
 COPY src/SecretSpots.ServiceDefaults/SecretSpots.ServiceDefaults.csproj src/SecretSpots.ServiceDefaults/
@@ -14,8 +14,8 @@ RUN dotnet restore src/SecretSpots.Api/SecretSpots.Api.csproj
 COPY src/ src/
 RUN dotnet publish src/SecretSpots.Api/SecretSpots.Api.csproj -c Release --no-restore -o /app
 
-# Debian-based, so ICU is there for the bg/en cultures (InvariantGlobalization is off).
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+# Ubuntu-based (the .NET 10 default), so ICU is there for the bg/en cultures (InvariantGlobalization is off).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
 ENV ASPNETCORE_HTTP_PORTS=8080
