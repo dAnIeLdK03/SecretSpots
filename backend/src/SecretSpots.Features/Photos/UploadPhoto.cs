@@ -107,7 +107,12 @@ public static class UploadPhoto
                     Size = new Size(maxDimension, maxDimension),
                 }));
 
-                var encoder = new WebpEncoder { Quality = photoOptions.Value.WebpQuality };
+                // Level2 encodes ~3x faster than the default Level4 for ~6% larger files.
+                var encoder = new WebpEncoder
+                {
+                    Quality = photoOptions.Value.WebpQuality,
+                    Method = WebpEncodingMethod.Level2,
+                };
 
                 using var outputStream = new MemoryStream();
                 await image.SaveAsync(outputStream, encoder, cancellationToken);
