@@ -22,6 +22,7 @@ export function CheckInModal({ spotId, onClose }: CheckInModalProps) {
   const [photoUrl, setPhotoUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [result, setResult] = useState<CheckInResponse | null>(null);
   const { containerRef, handleOverlayClick } = useModalDismiss(onClose);
 
@@ -85,7 +86,12 @@ export function CheckInModal({ spotId, onClose }: CheckInModalProps) {
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold">{t("modalTitle")}</h2>
-            <PhotoUpload label={t("photoLabel")} value={photoUrl} onChange={setPhotoUrl} />
+            <PhotoUpload
+              label={t("photoLabel")}
+              value={photoUrl}
+              onChange={setPhotoUrl}
+              onUploadingChange={setPhotoUploading}
+            />
             {error ? <ErrorMessage>{error}</ErrorMessage> : null}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={onClose} className="btn-quiet rounded px-4 py-2">
@@ -93,7 +99,7 @@ export function CheckInModal({ spotId, onClose }: CheckInModalProps) {
               </button>
               <button
                 type="submit"
-                disabled={submitting || !photoUrl}
+                disabled={submitting || photoUploading || !photoUrl}
                 className="btn-primary rounded px-4 py-2 disabled:opacity-50"
               >
                 {submitting ? t("submitting") : t("submitButton")}
