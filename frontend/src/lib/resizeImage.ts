@@ -17,9 +17,7 @@ export async function shrinkPhotoForUpload(file: File): Promise<File> {
     if (scale >= 1) return file;
 
     const canvas = drawScaled(image, Math.round(width * scale), Math.round(height * scale));
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, RESIZABLE_TYPE, JPEG_QUALITY),
-    );
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, RESIZABLE_TYPE, JPEG_QUALITY));
     if (!blob || blob.size >= file.size) return file;
 
     return new File([blob], file.name, { type: RESIZABLE_TYPE, lastModified: file.lastModified });
