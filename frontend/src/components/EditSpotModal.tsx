@@ -26,6 +26,7 @@ export function EditSpotModal({ spot, onClose, onSubmitted }: EditSpotModalProps
   const [photoUrls, setPhotoUrls] = useState<string[]>(spot.photoUrls);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [photosUploading, setPhotosUploading] = useState(false);
   const { containerRef, handleOverlayClick } = useModalDismiss(onClose);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -80,7 +81,12 @@ export function EditSpotModal({ spot, onClose, onSubmitted }: EditSpotModalProps
             <span className="text-sm text-dim">{t("categoryLabel")}</span>
             <CategorySelect value={category} onChange={setCategory} />
           </label>
-          <MultiPhotoUpload label={t("photoUrlLabel")} photoUrls={photoUrls} onChange={setPhotoUrls} />
+          <MultiPhotoUpload
+            label={t("photoUrlLabel")}
+            photoUrls={photoUrls}
+            onChange={setPhotoUrls}
+            onUploadingChange={setPhotosUploading}
+          />
           {error ? <ErrorMessage>{error}</ErrorMessage> : null}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="btn-quiet rounded px-4 py-2">
@@ -88,7 +94,7 @@ export function EditSpotModal({ spot, onClose, onSubmitted }: EditSpotModalProps
             </button>
             <button
               type="submit"
-              disabled={submitting || photoUrls.length === 0}
+              disabled={submitting || photosUploading || photoUrls.length === 0}
               className="btn-primary rounded px-4 py-2 disabled:opacity-50"
             >
               {submitting ? t("saving") : t("submitForReviewButton")}

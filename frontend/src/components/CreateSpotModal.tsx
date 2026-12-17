@@ -30,6 +30,7 @@ export function CreateSpotModal({ latitude, longitude, onClose, onCreated }: Cre
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [photosUploading, setPhotosUploading] = useState(false);
   const { containerRef, handleOverlayClick } = useModalDismiss(onClose);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -98,7 +99,13 @@ export function CreateSpotModal({ latitude, longitude, onClose, onCreated }: Cre
             <span className="text-sm text-zinc-300">{t("categoryLabel")}</span>
             <CategorySelect value={category} onChange={setCategory} dark />
           </label>
-          <MultiPhotoUpload label={t("photoUrlLabel")} photoUrls={photoUrls} onChange={setPhotoUrls} dark />
+          <MultiPhotoUpload
+            label={t("photoUrlLabel")}
+            photoUrls={photoUrls}
+            onChange={setPhotoUrls}
+            onUploadingChange={setPhotosUploading}
+            dark
+          />
           {error ? <ErrorMessage dark>{error}</ErrorMessage> : null}
           <div className="mt-2 flex justify-end gap-2">
             <button
@@ -110,7 +117,7 @@ export function CreateSpotModal({ latitude, longitude, onClose, onCreated }: Cre
             </button>
             <button
               type="submit"
-              disabled={submitting || photoUrls.length === 0}
+              disabled={submitting || photosUploading || photoUrls.length === 0}
               className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-400 disabled:opacity-50"
             >
               {submitting ? t("creating") : t("createButton")}

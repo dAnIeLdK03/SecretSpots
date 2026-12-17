@@ -199,6 +199,7 @@
   "PhotoUpload": {
     "uploading": "Uploading...",
     "uploadError": "Failed to upload photo. Please try again.",
+    "retry": "Try again",
     "remove": "Remove",
     "moveLeft": "Move earlier",
     "moveRight": "Move later",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
 import { uploadPhoto } from "@/lib/photosApi";
@@ -11,10 +11,11 @@ interface PhotoUploadProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  onUploadingChange: (uploading: boolean) => void;
   required?: boolean;
 }
 
-export function PhotoUpload({ label, value, onChange, required = true }: PhotoUploadProps) {
+export function PhotoUpload({ label, value, onChange, onUploadingChange, required = true }: PhotoUploadProps) {
   const t = useTranslations("PhotoUpload");
   const inputId = useId();
   const [preview, setPreview] = useState<string | null>(null);
@@ -24,6 +25,12 @@ export function PhotoUpload({ label, value, onChange, required = true }: PhotoUp
   // reset via JS (`event.target.value = ""`) inside a handler that does async work — bumping
   // this key forces React to swap in a fresh native <input> after every selection instead.
   const [inputKey, setInputKey] = useState(0);
+  // Only the latest pick may set the value — an earlier, slower upload must not overwrite it.
+  const latestUploadId = useRef(0);
+
+  useEffect(() => {
+    onUploadingChange(uploading);
+  }, [uploading, onUploadingChange]);
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -37,14 +44,15 @@ export function PhotoUpload({ label, value, onChange, required = true }: PhotoUp
     });
     setError(null);
     setUploading(true);
+    const uploadId = ++latestUploadId.current;
 
     try {
       const response = await uploadPhoto(file);
-      onChange(response.url);
+      if (uploadId === latestUploadId.current) onChange(response.url);
     } catch (err) {
-      setError(getErrorMessage(err, t("uploadError")));
+      if (uploadId === latestUploadId.current) setError(getErrorMessage(err, t("uploadError")));
     } finally {
-      setUploading(false);
+      if (uploadId === latestUploadId.current) setUploading(false);
     }
   }
 
