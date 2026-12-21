@@ -90,6 +90,10 @@ export function getAdminUser(id: string, signal?: AbortSignal): Promise<AdminUse
   return apiFetch<AdminUserDetails>(`/admin/users/${id}`, { signal });
 }
 
+export function setAdminUserRole(id: string, role: UserRole): Promise<AdminUser> {
+  return apiFetch<AdminUser>(`/admin/users/${id}/role`, { method: "PUT", body: JSON.stringify({ role }) });
+}
+
 export function deleteAdminUser(id: string): Promise<void> {
   return apiFetchVoid(`/admin/users/${id}`, { method: "DELETE" });
 }

@@ -67,9 +67,8 @@ public static class SetUserRole
                 ChangedByUserId = userContext.UserId,
             });
 
-            // The user's current access token still carries the old role until it expires (up to
-            // Jwt:AccessTokenMinutes) — revoking refresh tokens forces a fresh login/refresh, so
-            // the new role takes effect immediately instead of staying stale for up to 15 minutes.
+            // Their access token now fails validation (its role no longer matches — see
+            // OnTokenValidated in Program.cs), and with refresh tokens revoked they must sign in again.
             var activeRefreshTokens = await db.RefreshTokens
                 .Where(t => t.UserId == user.Id && t.RevokedAt == null)
                 .ToListAsync(cancellationToken);
