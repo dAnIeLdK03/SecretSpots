@@ -432,4 +432,31 @@
   <data name="Assistant.Status.Locating" xml:space="preserve">
     <value>Търся {0} на картата…</value>
   </data>
+  <data name="Restrictions.SignInBlocked" xml:space="preserve">
+    <value>Акаунтът Ви е блокиран. Причина: {0}</value>
+  </data>
+  <data name="Restrictions.ActionRestricted" xml:space="preserve">
+    <value>Нямате право да извършите това действие. Причина: {0}</value>
+  </data>
+  <data name="Admin.RestrictionsRequired" xml:space="preserve">
+    <value>Изберете поне едно ограничение.</value>
+  </data>
+  <data name="Admin.RestrictionInvalid" xml:space="preserve">
+    <value>Невалидно ограничение.</value>
+  </data>
+  <data name="Admin.RestrictionReasonRequired" xml:space="preserve">
+    <value>Причината е задължителна.</value>
+  </data>
+  <data name="Admin.RestrictionReasonTooLong" xml:space="preserve">
+    <value>Причината трябва да е най-много {0} символа.</value>
+  </data>
+  <data name="Admin.RestrictionExpiryInPast" xml:space="preserve">
+    <value>Крайната дата трябва да е в бъдещето.</value>
+  </data>
+  <data name="Admin.CannotRestrictAdmin" xml:space="preserve">
+    <value>Администраторски акаунт не може да бъде ограничен. Първо смени ролята му на потребител.</value>
+  </data>
+  <data name="Admin.RestrictionNotFound" xml:space="preserve">
+    <value>Този потребител няма активно ограничение.</value>
+  </data>
 </root>

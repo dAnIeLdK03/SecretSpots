@@ -14,11 +14,13 @@ public static class GetCurrentUser
 {
     public record Query : IRequest<Result<Response>>;
 
-    public record Response(Guid Id, string Email, string DisplayName, bool IsEmailVerified, UserRole Role);
+    public record Response(
+        Guid Id, string Email, string DisplayName, bool IsEmailVerified, UserRole Role, UserRestrictionResponse? Restriction);
 
     public class Handler(
         IAppDbContext db,
         IUserContext userContext,
+        TimeProvider timeProvider,
         IStringLocalizer<SharedResources> localizer,
         ILogger<Handler> logger)
         : IRequestHandler<Query, Result<Response>>
@@ -34,8 +36,15 @@ public static class GetCurrentUser
 
             logger.LogInformation(AuthLogMessages.UserProfileRetrieved, user.Id);
 
-            return Result<Response>.Success(
-                new Response(user.Id, user.Email, user.DisplayName, user.IsEmailVerified, user.Role));
+            var restriction = await UserRestrictionQueries.FindActiveAsync(db, user.Id, timeProvider.GetUtcNow(), cancellationToken);
+
+            return Result<Response>.Success(new Response(
+                user.Id,
+                user.Email,
+                user.DisplayName,
+                user.IsEmailVerified,
+                user.Role,
+                restriction is null ? null : UserRestrictionResponse.From(restriction)));
         }
     }
 }

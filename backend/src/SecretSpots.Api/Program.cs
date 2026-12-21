@@ -273,7 +273,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
         // An access token stays cryptographically valid until it expires — without this a deleted
         // account could keep acting (and, with no DB-level foreign keys, create orphaned rows), and a
-        // demoted admin keep admin access, for up to Jwt:AccessTokenMinutes.
+        // demoted admin keep admin access, and a blocked user stay signed in, for up to Jwt:AccessTokenMinutes.
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
@@ -292,8 +292,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     return;
                 }
 
-                var db = context.HttpContext.RequestServices.GetRequiredService<IAppDbContext>();
-                if (!await db.Users.AnyAsync(u => u.Id == userId && u.Role == role, context.HttpContext.RequestAborted))
+                var services = context.HttpContext.RequestServices;
+                var db = services.GetRequiredService<IAppDbContext>();
+                var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
+                var isValid = await db.Users.AnyAsync(
+                    u => u.Id == userId
+                        && u.Role == role
+                        && !db.UserRestrictions
+                            .Where(UserRestrictionQueries.IsActive(now))
+                            .Any(r => r.UserId == u.Id && (r.Restrictions & UserRestrictions.SignIn) != 0),
+                    context.HttpContext.RequestAborted);
+                if (!isValid)
                 {
                     context.Fail(StartupMessages.UserOrRoleNoLongerValid);
                 }

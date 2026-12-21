@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
+using SecretSpots.Domain;
 using SecretSpots.Features.Common.Configuration;
 using SecretSpots.Features.Common.Mediator;
 using SecretSpots.Features.Common.Results;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Comments;
 
@@ -22,6 +24,7 @@ public static class CommentsEndpoints
             })
             .WithTags("Comments")
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Comments)
             .RequireRateLimiting(RateLimitPolicies.ContentWrites)
             .Produces<CommentResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -55,6 +58,7 @@ public static class CommentsEndpoints
             })
             .WithTags("Comments")
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Comments)
             .RequireRateLimiting(RateLimitPolicies.ContentWrites)
             .Produces<CommentResponse>(StatusCodes.Status200OK)
             .ProducesValidationProblem()

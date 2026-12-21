@@ -2,6 +2,7 @@ import { apiFetch, apiFetchVoid, type PagedResponse } from "@/lib/apiClient";
 import type { ReportReason } from "@/lib/reportsApi";
 import type { SpotCategory, SpotChangeRequestType, SpotModerationStatus, SpotSearchResult } from "@/lib/spotsApi";
 import type { UserRole } from "@/lib/userRole";
+import type { UserRestriction, UserRestrictionFlag } from "@/lib/userRestrictions";
 
 export type ReportedContentType = "Spot" | "Comment";
 
@@ -84,6 +85,7 @@ export interface AdminUserDetails {
   createdAt: string;
   linkedProviders: ExternalAuthProvider[];
   activity: AdminUserActivity;
+  activeRestriction: UserRestriction | null;
 }
 
 export function getAdminUser(id: string, signal?: AbortSignal): Promise<AdminUserDetails> {
@@ -92,6 +94,20 @@ export function getAdminUser(id: string, signal?: AbortSignal): Promise<AdminUse
 
 export function setAdminUserRole(id: string, role: UserRole): Promise<AdminUser> {
   return apiFetch<AdminUser>(`/admin/users/${id}/role`, { method: "PUT", body: JSON.stringify({ role }) });
+}
+
+export interface SetUserRestrictionRequest {
+  restrictions: UserRestrictionFlag[];
+  reason: string;
+  expiresAt: string | null;
+}
+
+export function setUserRestriction(id: string, request: SetUserRestrictionRequest): Promise<UserRestriction> {
+  return apiFetch<UserRestriction>(`/admin/users/${id}/restriction`, { method: "PUT", body: JSON.stringify(request) });
+}
+
+export function liftUserRestriction(id: string): Promise<void> {
+  return apiFetchVoid(`/admin/users/${id}/restriction`, { method: "DELETE" });
 }
 
 export function deleteAdminUser(id: string): Promise<void> {

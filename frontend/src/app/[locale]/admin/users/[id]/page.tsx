@@ -8,6 +8,7 @@ import { ApiError, getErrorMessage } from "@/lib/apiClient";
 import { deleteAdminUser, getAdminUser, setAdminUserRole } from "@/lib/adminApi";
 import type { AdminUserActivity, AdminUserDetails } from "@/lib/adminApi";
 import { UserRole } from "@/lib/userRole";
+import { AdminUserRestrictionPanel } from "@/components/AdminUserRestrictionPanel";
 import { AdminUserSpotsCarousel } from "@/components/AdminUserSpotsCarousel";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -53,6 +54,7 @@ function AdminUserDetailsContent({ id }: { id: string }) {
   const [confirmingRoleChange, setConfirmingRoleChange] = useState(false);
   const [changingRole, setChangingRole] = useState(false);
   const [roleError, setRoleError] = useState<string | null>(null);
+  const [editingRestriction, setEditingRestriction] = useState(false);
   const currentUserId = useAuthStore((state) => state.user?.id);
 
   useEffect(() => {
@@ -102,6 +104,11 @@ function AdminUserDetailsContent({ id }: { id: string }) {
       setDeleting(false);
     }
   }
+
+  // The backend refuses an admin changing their own role, so the control isn't offered.
+  const showRoleChange = state.status === "success" && state.user.id !== currentUserId;
+  // Admins can't be deleted or restricted until demoted — the backend refuses both.
+  const showDelete = state.status === "success" && state.user.role !== UserRole.Admin;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-8">
@@ -161,31 +168,56 @@ function AdminUserDetailsContent({ id }: { id: string }) {
 
           <AdminUserSpotsCarousel userId={state.user.id} />
 
-          {/* The backend refuses an admin changing their own role, so the control isn't offered. */}
-          {state.user.id !== currentUserId ? (
-            <section className="flex flex-col gap-2 rounded-2xl bg-card p-4">
-              <h2 className="text-sm font-semibold">{t("roleHeading")}</h2>
+          {showRoleChange || showDelete ? (
+            <section className="flex flex-col gap-3 rounded-2xl bg-card p-4">
+              <h2 className="text-sm font-semibold">{t("actionsHeading")}</h2>
               {roleError ? <ErrorMessage>{roleError}</ErrorMessage> : null}
-              <button
-                onClick={() => setConfirmingRoleChange(true)}
-                disabled={changingRole}
-                className="btn-secondary w-fit rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
-              >
-                {state.user.role === UserRole.Admin ? t("demoteButton") : t("promoteButton")}
-              </button>
-            </section>
-          ) : null}
-
-          {state.user.role !== UserRole.Admin ? (
-            <section className="flex flex-col gap-2 rounded-2xl border border-red-700/40 bg-card p-4">
               {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
-              <button
-                onClick={() => setConfirmingDelete(true)}
-                disabled={deleting}
-                className="btn-danger w-fit rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
-              >
-                {t("deleteButton")}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {showRoleChange ? (
+                  <button
+                    onClick={() => setConfirmingRoleChange(true)}
+                    disabled={changingRole}
+                    className="btn-solid rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
+                  >
+                    {state.user.role === UserRole.Admin ? t("demoteButton") : t("promoteButton")}
+                  </button>
+                ) : null}
+                {showDelete ? (
+                  <button
+                    onClick={() => setEditingRestriction(true)}
+                    disabled={editingRestriction}
+                    className="btn-secondary rounded-full border border-contour px-4 py-2 text-sm font-medium disabled:opacity-50"
+                  >
+                    {state.user.activeRestriction ? t("editRestrictionButton") : t("restrictButton")}
+                  </button>
+                ) : null}
+                {showDelete ? (
+                  <button
+                    onClick={() => setConfirmingDelete(true)}
+                    disabled={deleting}
+                    className="btn-danger rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 sm:ml-auto"
+                  >
+                    {t("deleteButton")}
+                  </button>
+                ) : null}
+              </div>
+              {showDelete ? (
+                <AdminUserRestrictionPanel
+                  userId={state.user.id}
+                  displayName={state.user.displayName}
+                  restriction={state.user.activeRestriction}
+                  onChange={(activeRestriction) =>
+                    setState((current) =>
+                      current.status === "success"
+                        ? { ...current, user: { ...current.user, activeRestriction } }
+                        : current,
+                    )
+                  }
+                  editing={editingRestriction}
+                  onEditingEnd={() => setEditingRestriction(false)}
+                />
+              ) : null}
             </section>
           ) : null}
 

@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
+using SecretSpots.Domain;
 using SecretSpots.Features.Common.Configuration;
 using SecretSpots.Features.Common.Mediator;
 using SecretSpots.Features.Common.Results;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Ratings;
 
@@ -21,6 +23,7 @@ public static class RatingsEndpoints
             })
             .WithTags("Ratings")
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Ratings)
             .RequireRateLimiting(RateLimitPolicies.ContentWrites)
             .Produces<RatingResponse>(StatusCodes.Status200OK)
             .ProducesValidationProblem()

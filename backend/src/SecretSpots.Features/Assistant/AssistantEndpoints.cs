@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
+using SecretSpots.Domain;
 using SecretSpots.Features.Common.Configuration;
 using SecretSpots.Features.Common.Mediator;
 using SecretSpots.Features.Common.Results;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Assistant;
 
@@ -27,6 +29,7 @@ public static class AssistantEndpoints
             })
             .WithTags("Assistant")
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Assistant)
             // A server-sent event stream of AssistantEvent: status*, delta*, then done or error.
             .Produces<AssistantEvent>(StatusCodes.Status200OK, "text/event-stream")
             .ProducesValidationProblem()

@@ -140,7 +140,7 @@ public class AdminUsersTests
         });
         await db.SaveChangesAsync();
 
-        var result = await new GetAdminUser.Handler(db, TestLocalizerFactory.Create())
+        var result = await new GetAdminUser.Handler(db, TimeProvider.System, TestLocalizerFactory.Create())
             .Handle(new GetAdminUser.Query(user.Id), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -156,7 +156,7 @@ public class AdminUsersTests
     {
         await using var db = TestDbContextFactory.Create();
 
-        var result = await new GetAdminUser.Handler(db, TestLocalizerFactory.Create())
+        var result = await new GetAdminUser.Handler(db, TimeProvider.System, TestLocalizerFactory.Create())
             .Handle(new GetAdminUser.Query(Guid.NewGuid()), CancellationToken.None);
 
         Assert.Equal(AdminMessageKeys.UserNotFound, result.Error.Code);

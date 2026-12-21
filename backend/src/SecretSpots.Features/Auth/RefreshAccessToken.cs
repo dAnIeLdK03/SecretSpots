@@ -62,7 +62,7 @@ public static class RefreshAccessToken
 
             existingToken!.RevokedAt = timeProvider.GetUtcNow();
 
-            return await AuthTokenIssuer.IssueAsync(db, jwtService, jwtOptions, timeProvider, user, existingToken.RememberMe, cancellationToken);
+            return await AuthTokenIssuer.IssueAsync(db, jwtService, jwtOptions, timeProvider, localizer, user, existingToken.RememberMe, cancellationToken);
         }
     }
 }

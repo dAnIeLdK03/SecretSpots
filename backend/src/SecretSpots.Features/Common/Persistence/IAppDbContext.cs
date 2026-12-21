@@ -20,6 +20,7 @@ public interface IAppDbContext
     DbSet<EmailVerificationToken> EmailVerificationTokens { get; }
     DbSet<Report> Reports { get; }
     DbSet<RoleChangeAudit> RoleChangeAudits { get; }
+    DbSet<UserRestriction> UserRestrictions { get; }
     DbSet<SpotChangeRequest> SpotChangeRequests { get; }
     DbSet<AssistantUsage> AssistantUsages { get; }
 

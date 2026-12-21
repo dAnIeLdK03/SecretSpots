@@ -233,10 +233,10 @@ public partial class AccountRecoveryTests
         var user = await TestUserFactory.SeedAsync(db, UserRole.User, "Profile Petar");
 
         var result = await new GetCurrentUser.Handler(
-                db, new FakeUserContext(user.Id), TestLocalizerFactory.Create(), NullLogger<GetCurrentUser.Handler>.Instance)
+                db, new FakeUserContext(user.Id), TimeProvider.System, TestLocalizerFactory.Create(), NullLogger<GetCurrentUser.Handler>.Instance)
             .Handle(new GetCurrentUser.Query(), CancellationToken.None);
 
-        Assert.Equal(new GetCurrentUser.Response(user.Id, user.Email, "Profile Petar", false, UserRole.User), result.Value);
+        Assert.Equal(new GetCurrentUser.Response(user.Id, user.Email, "Profile Petar", false, UserRole.User, null), result.Value);
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public partial class AccountRecoveryTests
         await using var db = TestDbContextFactory.Create();
 
         var result = await new GetCurrentUser.Handler(
-                db, new FakeUserContext(Guid.NewGuid()), TestLocalizerFactory.Create(), NullLogger<GetCurrentUser.Handler>.Instance)
+                db, new FakeUserContext(Guid.NewGuid()), TimeProvider.System, TestLocalizerFactory.Create(), NullLogger<GetCurrentUser.Handler>.Instance)
             .Handle(new GetCurrentUser.Query(), CancellationToken.None);
 
         Assert.Equal(AuthMessageKeys.UserNotFound, result.Error.Code);

@@ -1,4 +1,5 @@
 using SecretSpots.Domain;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Admin;
 
@@ -11,7 +12,8 @@ public record AdminUserDetailsResponse(
     bool HasPassword,
     DateTimeOffset CreatedAt,
     IReadOnlyList<ExternalAuthProvider> LinkedProviders,
-    AdminUserActivityResponse Activity);
+    AdminUserActivityResponse Activity,
+    UserRestrictionResponse? ActiveRestriction);
 
 public record AdminUserActivityResponse(
     int SpotsPending,

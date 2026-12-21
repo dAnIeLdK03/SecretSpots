@@ -7,6 +7,7 @@ using SecretSpots.Domain;
 using SecretSpots.Features.Common.Configuration;
 using SecretSpots.Features.Common.Mediator;
 using SecretSpots.Features.Common.Results;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Spots;
 
@@ -22,6 +23,7 @@ public static class SpotsEndpoints
                 return result.IsSuccess ? Results.Created($"/spots/{result.Value.Id}", result.Value) : result.ToProblem();
             })
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Spots)
             .Produces<SpotResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -88,6 +90,7 @@ public static class SpotsEndpoints
                 return result.ToOkOrProblem();
             })
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Spots)
             .Produces<SpotChangeRequestResponse>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status400BadRequest)

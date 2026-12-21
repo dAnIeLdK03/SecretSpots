@@ -5,6 +5,7 @@ using SecretSpots.Features.Common.Localization;
 using SecretSpots.Features.Common.Mediator;
 using SecretSpots.Features.Common.Persistence;
 using SecretSpots.Features.Common.Results;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Admin;
 
@@ -12,7 +13,7 @@ public static class GetAdminUser
 {
     public record Query(Guid UserId) : IRequest<Result<AdminUserDetailsResponse>>;
 
-    public class Handler(IAppDbContext db, IStringLocalizer<SharedResources> localizer)
+    public class Handler(IAppDbContext db, TimeProvider timeProvider, IStringLocalizer<SharedResources> localizer)
         : IRequestHandler<Query, Result<AdminUserDetailsResponse>>
     {
         public async Task<Result<AdminUserDetailsResponse>> Handle(Query query, CancellationToken cancellationToken)
@@ -36,7 +37,8 @@ public static class GetAdminUser
                         db.Comments.Count(c => c.UserId == u.Id),
                         db.CheckIns.Count(c => c.UserId == u.Id),
                         db.Ratings.Count(r => r.UserId == u.Id),
-                        db.Reports.Count(r => r.ReporterUserId == u.Id))))
+                        db.Reports.Count(r => r.ReporterUserId == u.Id)),
+                    null))
                 .SingleOrDefaultAsync(cancellationToken);
 
             if (user is null)
@@ -44,7 +46,10 @@ public static class GetAdminUser
                 return Result<AdminUserDetailsResponse>.Failure(Error.NotFound(AdminMessageKeys.UserNotFound, localizer));
             }
 
-            return Result<AdminUserDetailsResponse>.Success(user);
+            var restriction = await UserRestrictionQueries.FindActiveAsync(db, user.Id, timeProvider.GetUtcNow(), cancellationToken);
+
+            return Result<AdminUserDetailsResponse>.Success(
+                user with { ActiveRestriction = restriction is null ? null : UserRestrictionResponse.From(restriction) });
         }
     }
 }
