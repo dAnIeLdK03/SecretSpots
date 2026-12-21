@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError, getErrorMessage } from "@/lib/apiClient";
-import { deleteAdminUser, getAdminUser } from "@/lib/adminApi";
+import { deleteAdminUser, getAdminUser, setAdminUserRole } from "@/lib/adminApi";
 import type { AdminUserActivity, AdminUserDetails } from "@/lib/adminApi";
 import { UserRole } from "@/lib/userRole";
 import { AdminUserSpotsCarousel } from "@/components/AdminUserSpotsCarousel";
@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { StatusMessage } from "@/components/StatusMessage";
 import { useToast } from "@/hooks/useToast";
+import { useAuthStore } from "@/store/useAuthStore";
 
 type LoadState =
   | { status: "loading" }
@@ -49,6 +50,10 @@ function AdminUserDetailsContent({ id }: { id: string }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [confirmingRoleChange, setConfirmingRoleChange] = useState(false);
+  const [changingRole, setChangingRole] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const currentUserId = useAuthStore((state) => state.user?.id);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,6 +71,23 @@ function AdminUserDetailsContent({ id }: { id: string }) {
 
     return () => controller.abort();
   }, [id, t]);
+
+  async function handleRoleChange(newRole: UserRole) {
+    setConfirmingRoleChange(false);
+    setRoleError(null);
+    setChangingRole(true);
+    try {
+      const updated = await setAdminUserRole(id, newRole);
+      setState((current) =>
+        current.status === "success" ? { ...current, user: { ...current.user, role: updated.role } } : current,
+      );
+      showToast(t("toastRoleChanged"));
+    } catch (err) {
+      setRoleError(getErrorMessage(err, t("roleChangeError")));
+    } finally {
+      setChangingRole(false);
+    }
+  }
 
   async function handleDelete() {
     setConfirmingDelete(false);
@@ -139,6 +161,21 @@ function AdminUserDetailsContent({ id }: { id: string }) {
 
           <AdminUserSpotsCarousel userId={state.user.id} />
 
+          {/* The backend refuses an admin changing their own role, so the control isn't offered. */}
+          {state.user.id !== currentUserId ? (
+            <section className="flex flex-col gap-2 rounded-2xl bg-card p-4">
+              <h2 className="text-sm font-semibold">{t("roleHeading")}</h2>
+              {roleError ? <ErrorMessage>{roleError}</ErrorMessage> : null}
+              <button
+                onClick={() => setConfirmingRoleChange(true)}
+                disabled={changingRole}
+                className="btn-secondary w-fit rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
+              >
+                {state.user.role === UserRole.Admin ? t("demoteButton") : t("promoteButton")}
+              </button>
+            </section>
+          ) : null}
+
           {state.user.role !== UserRole.Admin ? (
             <section className="flex flex-col gap-2 rounded-2xl border border-red-700/40 bg-card p-4">
               {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
@@ -150,6 +187,26 @@ function AdminUserDetailsContent({ id }: { id: string }) {
                 {t("deleteButton")}
               </button>
             </section>
+          ) : null}
+
+          {confirmingRoleChange ? (
+            state.user.role === UserRole.Admin ? (
+              <ConfirmDialog
+                title={t("demoteConfirmTitle")}
+                message={t("demoteConfirmMessage", { name: state.user.displayName })}
+                confirmLabel={t("demoteButton")}
+                onConfirm={() => handleRoleChange(UserRole.User)}
+                onCancel={() => setConfirmingRoleChange(false)}
+              />
+            ) : (
+              <ConfirmDialog
+                title={t("promoteConfirmTitle")}
+                message={t("promoteConfirmMessage", { name: state.user.displayName })}
+                confirmLabel={t("promoteButton")}
+                onConfirm={() => handleRoleChange(UserRole.Admin)}
+                onCancel={() => setConfirmingRoleChange(false)}
+              />
+            )
           ) : null}
 
           {confirmingDelete ? (

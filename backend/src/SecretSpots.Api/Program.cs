@@ -271,9 +271,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.Zero,
         };
 
-        // A deleted account's access token stays cryptographically valid until it expires — without
-        // this it could keep acting (and, with no DB-level foreign keys, create orphaned rows) for up
-        // to Jwt:AccessTokenMinutes after the account is gone.
+        // An access token stays cryptographically valid until it expires — without this a deleted
+        // account could keep acting (and, with no DB-level foreign keys, create orphaned rows), and a
+        // demoted admin keep admin access, for up to Jwt:AccessTokenMinutes.
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
@@ -285,10 +285,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     return;
                 }
 
-                var db = context.HttpContext.RequestServices.GetRequiredService<IAppDbContext>();
-                if (!await db.Users.AnyAsync(u => u.Id == userId, context.HttpContext.RequestAborted))
+                var roleClaim = context.Principal?.FindFirst(ClaimNames.Role);
+                if (roleClaim is null || !Enum.TryParse<UserRole>(roleClaim.Value, out var role))
                 {
-                    context.Fail(StartupMessages.UserNoLongerExists);
+                    context.Fail(StartupMessages.UserOrRoleNoLongerValid);
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<IAppDbContext>();
+                if (!await db.Users.AnyAsync(u => u.Id == userId && u.Role == role, context.HttpContext.RequestAborted))
+                {
+                    context.Fail(StartupMessages.UserOrRoleNoLongerValid);
                 }
             },
         };
