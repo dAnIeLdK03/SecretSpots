@@ -16,4 +16,11 @@ public static class AdminMessageKeys
     public const string RolePromotedToAdminEmailBody = "Admin.RolePromotedToAdminEmailBody";
     public const string CheckInNotFound = "Admin.CheckInNotFound";
     public const string SpotPhotoLimitReached = "Admin.SpotPhotoLimitReached";
+    public const string RestrictionsRequired = "Admin.RestrictionsRequired";
+    public const string RestrictionInvalid = "Admin.RestrictionInvalid";
+    public const string RestrictionReasonRequired = "Admin.RestrictionReasonRequired";
+    public const string RestrictionReasonTooLong = "Admin.RestrictionReasonTooLong";
+    public const string RestrictionExpiryInPast = "Admin.RestrictionExpiryInPast";
+    public const string CannotRestrictAdmin = "Admin.CannotRestrictAdmin";
+    public const string RestrictionNotFound = "Admin.RestrictionNotFound";
 }

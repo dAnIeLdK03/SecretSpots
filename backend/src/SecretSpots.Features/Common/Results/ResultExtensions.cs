@@ -13,10 +13,15 @@ public static class ResultExtensions
             throw new InvalidOperationException(ResultMessages.CannotConvertSuccessToProblem);
         }
 
+        var extensions = new Dictionary<string, object?>(result.Error.Extensions ?? new Dictionary<string, object?>())
+        {
+            ["code"] = result.Error.Code,
+        };
+
         return Microsoft.AspNetCore.Http.Results.Problem(
             detail: result.Error.Message,
             statusCode: result.Error.StatusCode,
-            extensions: new Dictionary<string, object?> { ["code"] = result.Error.Code });
+            extensions: extensions);
     }
 
     // Convenience for the common case where success really is a plain 200 OK.

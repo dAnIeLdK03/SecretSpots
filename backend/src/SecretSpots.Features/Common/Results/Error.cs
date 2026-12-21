@@ -6,6 +6,10 @@ namespace SecretSpots.Features.Common.Results;
 
 public record Error(string Code, string Message, int StatusCode)
 {
+    // Extra problem-details fields for errors the frontend renders itself (e.g. a date to format
+    // in the user's own time zone).
+    public IReadOnlyDictionary<string, object?>? Extensions { get; init; }
+
     public static Error NotFound(string code, IStringLocalizer<SharedResources> localizer) =>
         new(code, localizer[code].Value, StatusCodes.Status404NotFound);
 

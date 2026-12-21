@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
+using SecretSpots.Domain;
 using SecretSpots.Features.Common.Configuration;
 using SecretSpots.Features.Common.Mediator;
 using SecretSpots.Features.Common.Results;
+using SecretSpots.Features.Common.Security;
 
 namespace SecretSpots.Features.Reports;
 
@@ -21,6 +23,7 @@ public static class ReportsEndpoints
             })
             .WithTags("Reports")
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Reports)
             .RequireRateLimiting(RateLimitPolicies.Reports)
             .Produces<ReportResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -39,6 +42,7 @@ public static class ReportsEndpoints
             })
             .WithTags("Reports")
             .RequireAuthorization()
+            .RequireNoRestriction(UserRestrictions.Reports)
             .RequireRateLimiting(RateLimitPolicies.Reports)
             .Produces<ReportResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()

@@ -52,6 +52,29 @@ public static class AdminUsersEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapPut("/{id:guid}/restriction", async (
+                Guid id, SetUserRestriction.RequestBody body, ISender sender, CancellationToken cancellationToken) =>
+            {
+                var command = new SetUserRestriction.Command(id, body.Restrictions, body.Reason, body.ExpiresAt);
+                var result = await sender.Send(command, cancellationToken);
+                return result.ToOkOrProblem();
+            })
+            .Produces<UserRestrictionResponse>(StatusCodes.Status200OK)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{id:guid}/restriction", async (Guid id, ISender sender, CancellationToken cancellationToken) =>
+            {
+                var result = await sender.Send(new LiftUserRestriction.Command(id), cancellationToken);
+                return result.IsSuccess ? Results.NoContent() : result.ToProblem();
+            })
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapDelete("/{id:guid}", async (Guid id, ISender sender, CancellationToken cancellationToken) =>
             {
                 var result = await sender.Send(new DeleteUser.Command(id), cancellationToken);

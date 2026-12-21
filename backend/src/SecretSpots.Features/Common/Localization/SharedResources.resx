@@ -432,4 +432,31 @@
   <data name="Assistant.Status.Locating" xml:space="preserve">
     <value>Finding {0} on the map…</value>
   </data>
+  <data name="Restrictions.SignInBlocked" xml:space="preserve">
+    <value>Your account has been blocked. Reason: {0}</value>
+  </data>
+  <data name="Restrictions.ActionRestricted" xml:space="preserve">
+    <value>You're not allowed to do this. Reason: {0}</value>
+  </data>
+  <data name="Admin.RestrictionsRequired" xml:space="preserve">
+    <value>Choose at least one restriction.</value>
+  </data>
+  <data name="Admin.RestrictionInvalid" xml:space="preserve">
+    <value>Invalid restriction.</value>
+  </data>
+  <data name="Admin.RestrictionReasonRequired" xml:space="preserve">
+    <value>A reason is required.</value>
+  </data>
+  <data name="Admin.RestrictionReasonTooLong" xml:space="preserve">
+    <value>The reason must be at most {0} characters long.</value>
+  </data>
+  <data name="Admin.RestrictionExpiryInPast" xml:space="preserve">
+    <value>The end date must be in the future.</value>
+  </data>
+  <data name="Admin.CannotRestrictAdmin" xml:space="preserve">
+    <value>Admin accounts can't be restricted. Change the role to user first.</value>
+  </data>
+  <data name="Admin.RestrictionNotFound" xml:space="preserve">
+    <value>This user has no active restriction.</value>
+  </data>
 </root>

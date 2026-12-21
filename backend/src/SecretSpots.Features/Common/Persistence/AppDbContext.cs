@@ -20,6 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<RoleChangeAudit> RoleChangeAudits => Set<RoleChangeAudit>();
+    public DbSet<UserRestriction> UserRestrictions => Set<UserRestriction>();
     public DbSet<SpotChangeRequest> SpotChangeRequests => Set<SpotChangeRequest>();
     public DbSet<AssistantUsage> AssistantUsages => Set<AssistantUsage>();
 
@@ -116,6 +117,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<RoleChangeAudit>()
             .HasIndex(a => new { a.UserId, a.CreatedAt });
+
+        // At most one restriction per user that hasn't been lifted — setting a new one lifts the
+        // previous one first (see SetUserRestriction).
+        modelBuilder.Entity<UserRestriction>()
+            .HasIndex(r => r.UserId)
+            .IsUnique()
+            .HasFilter("\"LiftedAt\" IS NULL");
 
         // At most one Pending request per spot — a new submission replaces the pending one
         // instead of queueing behind it (0 = SpotChangeRequestStatus.Pending).

@@ -19,7 +19,7 @@ namespace SecretSpots.Features.Common.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.28")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -454,7 +454,7 @@ namespace SecretSpots.Features.Common.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<List<string>>("PhotoUrls")
+                    b.PrimitiveCollection<List<string>>("PhotoUrls")
                         .IsRequired()
                         .HasColumnType("text[]");
 
@@ -506,7 +506,7 @@ namespace SecretSpots.Features.Common.Persistence.Migrations
                     b.Property<string>("ProposedName")
                         .HasColumnType("text");
 
-                    b.Property<List<string>>("ProposedPhotoUrls")
+                    b.PrimitiveCollection<List<string>>("ProposedPhotoUrls")
                         .HasColumnType("text[]");
 
                     b.Property<string>("RejectionReason")
@@ -576,6 +576,46 @@ namespace SecretSpots.Features.Common.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("SecretSpots.Domain.UserRestriction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LiftedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LiftedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Restrictions")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"LiftedAt\" IS NULL");
+
+                    b.ToTable("UserRestrictions");
                 });
 #pragma warning restore 612, 618
         }
